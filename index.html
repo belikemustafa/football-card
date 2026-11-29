@@ -1634,17 +1634,17 @@
       <div class="how-step">
         <div class="how-num">Step 1 · Midfield</div>
         <h3>Break Forward</h3>
-        <p>Play any ready card. <strong>DRI vs DEF</strong> decides who takes control — Midfielders get <strong>+5</strong> here. Or fire a surprise Long Shot.</p>
+        <p>Play any ready card. <strong>DRI vs DEF</strong> decides who advances — Attacking Midfielders get <strong>+5</strong>. Or fire a surprise Long Shot.</p>
       </div>
       <div class="how-step">
         <div class="how-num">Step 2 · Penalty Box</div>
         <h3>Outsmart the Defender</h3>
-        <p>Choose <strong>Power Shot</strong> or <strong>Dribble Past</strong>. Defenders guess <strong>Block</strong> or <strong>Tackle</strong> for a <strong>±7 read swing</strong>. ATT &amp; DEF get <strong>+5</strong> here.</p>
+        <p>Pick <strong>Power Shot</strong> or <strong>Dribble Past</strong> (ATT gets <strong>+5</strong>). Fool the defender for <strong>+10</strong>; a good read gives Defense <strong>+8</strong>.</p>
       </div>
       <div class="how-step">
         <div class="how-num">Step 3 · Rotate &amp; Score</div>
         <h3>Beat the Keeper</h3>
-        <p>Win the Box duel to shoot at the GK. Every played card <strong>rests 1 turn</strong>, so rotate your squad across 15 plays (90').</p>
+        <p>Beat the defender for a high-percentage 1v1 finish against the GK. Played cards <strong>rest 1 turn</strong> across 15 plays (90').</p>
       </div>
     </section>
   </main>
@@ -1687,7 +1687,7 @@
           <div id="zoneStep1" class="zone-step current">
             <div>
               <div class="zone-step-title">1. Midfield</div>
-              <div class="zone-step-rule">DRI vs DEF · MID +5</div>
+              <div class="zone-step-rule">DRI vs DEF · Attacking MID +5</div>
             </div>
             <div id="zoneBall1" class="zone-ball">⚽</div>
           </div>
@@ -1695,7 +1695,7 @@
           <div id="zoneStep2" class="zone-step">
             <div>
               <div class="zone-step-title">2. Penalty Box</div>
-              <div class="zone-step-rule">Shot/Dribble vs Block/Tackle · ATT/DEF +5</div>
+              <div class="zone-step-rule">Shot/Dribble vs Block/Tackle · ATT +5</div>
             </div>
             <div id="zoneBall2" class="zone-ball hidden">⚽</div>
           </div>
@@ -1786,15 +1786,15 @@
         </div>
         <div class="rule-item">
           <strong>2. Zone 1 — Midfield</strong>
-          <p>Attacker chooses <strong>Advance</strong> (DRI vs DEF) to enter the Box, or fires a risky <strong>Long Shot</strong> straight at the GK. Midfielders get <strong>+5</strong> here on both attack and defense.</p>
+          <p>Attacker chooses <strong>Advance</strong> (DRI vs DEF) to enter the Box, or fires a <strong>Long Shot</strong> straight at the GK. Attacking Midfielders get <strong>+5</strong> here.</p>
         </div>
         <div class="rule-item">
           <strong>3. Zone 2 — Penalty Box (Tactical Read)</strong>
-          <p>Attacker picks <strong>Power Shot (SHO)</strong> or <strong>Dribble Past (DRI)</strong>. Defender guesses <strong>Block Shot</strong> or <strong>Slide Tackle</strong>. Guess right = <strong>+7 DEF</strong>; get fooled = <strong>+7 ATT</strong>. ATT and DEF get <strong>+5</strong> here. Beat the defender to shoot against the GK!</p>
+          <p>Attacker picks <strong>Power Shot (SHO)</strong> or <strong>Dribble Past (DRI)</strong> (ATT gets <strong>+5</strong>). Defender guesses <strong>Block Shot</strong> or <strong>Slide Tackle</strong>. Fool the defender = <strong>+10 ATT</strong>; good read = <strong>+8 DEF</strong>. Beat the defender for an ~85% finish against the GK!</p>
         </div>
         <div class="rule-item">
           <strong>4. 90-Minute Match &amp; Golden Goal</strong>
-          <p>Every play advances the clock by <strong>6 minutes</strong> (15 plays = 90'). Highest score wins. Tied at 90'? <strong>Golden Goal</strong> — next goal wins! On any stat tie, Defense holds.</p>
+          <p>Every play advances the clock by <strong>6 minutes</strong> (15 plays = 90'). Highest score wins. Tied at 90'? <strong>Golden Goal</strong> — next goal wins! On any stat tie, Attack wins.</p>
         </div>
       </div>
       <button class="btn btn-primary" style="width:100%;" onclick="closeRulesModal()">Got It</button>
@@ -2209,7 +2209,8 @@
           - Every played outfield card rests 1 turn.
     ========================================================================= */
     const ZONE_BONUS = 5;
-    const READ_SWING = 7;
+    const FOOL_BONUS = 10;
+    const READ_BONUS = 8;
     const MINUTES_PER_PLAY = 6; // 15 plays = 90'
 
     function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -2231,17 +2232,17 @@
     }
 
     function getZoneBonus(pos, zone, isAttacker) {
+      if (!isAttacker) return 0;
       if (zone === 1 && pos === "MID") return ZONE_BONUS;
-      if (zone === 2 && isAttacker && pos === "ATT") return ZONE_BONUS;
-      if (zone === 2 && !isAttacker && pos === "DEF") return ZONE_BONUS;
+      if (zone === 2 && pos === "ATT") return ZONE_BONUS;
       return 0;
     }
 
     function calcShotGoalChance(shooterCard, gkCard, isLongShot) {
       if (isLongShot) {
-        return clamp(Math.round(25 + (shooterCard.sho - gkCard.sav) * 2.5), 10, 45);
+        return clamp(Math.round(38 + (shooterCard.sho - gkCard.sav) * 2.5), 22, 58);
       }
-      return clamp(Math.round(68 + (shooterCard.sho - gkCard.sav) * 3), 35, 92);
+      return clamp(Math.round(85 + (shooterCard.sho - gkCard.sav) * 2.5), 65, 96);
     }
 
     /* =========================================================================
@@ -2325,13 +2326,13 @@
           shot: { prob, roll, shooterName: attCard.name, gkName: oppGk.name, isGoal },
         };
       } else if (state.zone === 1) {
-        // Midfield Battle: DRI vs DEF (+5 for MIDs)
+        // Midfield Battle: DRI vs DEF (+5 for Attacking MIDs; ties go to Attack)
         const defCard = PLAYER_MAP.get(state.defPick.cardId);
         const attBonus = getZoneBonus(attCard.pos, 1, true);
         const defBonus = getZoneBonus(defCard.pos, 1, false);
         const attScore = attCard.dri + attBonus;
         const defScore = defCard.def + defBonus;
-        const attWins = attScore > defScore;
+        const attWins = attScore >= defScore;
 
         attTeam.restUntil[attCard.id] = state.turn + 1;
         defTeam.restUntil[defCard.id] = state.turn + 1;
@@ -2358,7 +2359,7 @@
             attTotal: attScore,
             defTotal: defScore,
             attMath: `${attCard.dri} DRI${attBonus ? ` +${attBonus} MID` : ""}`,
-            defMath: `${defCard.def} DEF${defBonus ? ` +${defBonus} MID` : ""}`,
+            defMath: `${defCard.def} DEF`,
           },
           shot: null,
         };
@@ -2372,26 +2373,25 @@
         const baseStatVal = isPowerShot ? attCard.sho : attCard.dri;
         const baseStatName = isPowerShot ? "SHO" : "DRI";
         const attZoneBonus = getZoneBonus(attCard.pos, 2, true);
-        const defZoneBonus = getZoneBonus(defCard.pos, 2, false);
-        const attReadBonus = defenderGuessedRight ? 0 : READ_SWING;
-        const defReadBonus = defenderGuessedRight ? READ_SWING : 0;
+        const attReadBonus = defenderGuessedRight ? 0 : FOOL_BONUS;
+        const defReadBonus = defenderGuessedRight ? READ_BONUS : 0;
 
         const attScore = baseStatVal + attZoneBonus + attReadBonus;
-        const defScore = defCard.def + defZoneBonus + defReadBonus;
-        const attWinsDuel = attScore > defScore;
+        const defScore = defCard.def + defReadBonus;
+        const attWinsDuel = attScore >= defScore;
 
         attTeam.restUntil[attCard.id] = state.turn + 1;
         defTeam.restUntil[defCard.id] = state.turn + 1;
 
         const readPill = defenderGuessedRight
-          ? { side: "def", text: `READ! ${defMove === "block" ? "BLOCKED SHOT" : "TIMED TACKLE"} (+${READ_SWING} DEF)` }
-          : { side: "att", text: `FOOLED! ${isPowerShot ? "POWER SHOT" : "DRIBBLE PAST"} (+${READ_SWING} ATT)` };
+          ? { side: "def", text: `READ! ${defMove === "block" ? "BLOCKED SHOT" : "TIMED TACKLE"} (+${READ_BONUS} DEF)` }
+          : { side: "att", text: `FOOLED! ${isPowerShot ? "POWER SHOT" : "DRIBBLE PAST"} (+${FOOL_BONUS} ATT)` };
 
         const compare = {
           attTotal: attScore,
           defTotal: defScore,
           attMath: `${baseStatVal} ${baseStatName}${attZoneBonus ? ` +${attZoneBonus} ATT` : ""}${attReadBonus ? ` +${attReadBonus}` : ""}`,
-          defMath: `${defCard.def} DEF${defZoneBonus ? ` +${defZoneBonus} DEF` : ""}${defReadBonus ? ` +${defReadBonus}` : ""}`,
+          defMath: `${defCard.def} DEF${defReadBonus ? ` +${defReadBonus}` : ""}`,
         };
 
         if (!attWinsDuel) {
@@ -2540,7 +2540,7 @@
             const longProb = calcShotGoalChance(shooterCard, oppGk, true);
             const trailingLate = game.minute >= 78 && ai.score < human.score;
 
-            if ((trailingLate && longProb >= 28 && Math.random() < 0.45) || (longProb >= 34 && Math.random() < 0.2)) {
+            if ((trailingLate && longProb >= 38 && Math.random() < 0.45) || (longProb >= 46 && Math.random() < 0.22)) {
               game.attPick = { cardId: bestShooter, move: "longshot" };
             } else {
               // Pick best Midfield advancer, saving top ATT finisher for the Box when possible
@@ -2997,7 +2997,7 @@
           actionsBox.innerHTML = "";
         } else if (iAmAtt && game.zone === 1) {
           promptEl.textContent = "Midfield — Pick a player to break forward, or fire a Long Shot.";
-          ruleHint.textContent = "Advance uses DRI vs Defender DEF (MIDs get +5). Long Shot tests the GK directly.";
+          ruleHint.textContent = "Advance uses DRI vs Defender DEF (MIDs get +5, ties win). Long Shot tests the GK directly.";
 
           const effDri = selCard ? selCard.dri + getZoneBonus(selCard.pos, 1, true) : null;
           const longProb = selCard ? calcShotGoalChance(selCard, oppGk, true) : null;
@@ -3014,7 +3014,7 @@
           `;
         } else if (iAmAtt && game.zone === 2) {
           promptEl.textContent = "Penalty Box — Choose Power Shot or Dribble Past to fool the defender!";
-          ruleHint.textContent = "ATTs get +5 here. Fool the defender for +7, then shoot against the GK!";
+          ruleHint.textContent = "ATTs get +5 here. Fool the defender for +10, then finish against the GK!";
 
           const zBonus = selCard ? getZoneBonus(selCard.pos, 2, true) : 0;
           const effSho = selCard ? selCard.sho + zBonus : null;
@@ -3038,32 +3038,30 @@
           }
         } else if (!iAmAtt && game.zone === 1) {
           promptEl.textContent = "Midfield Defense — Pick a player to win the ball back!";
-          ruleHint.textContent = "Your DEF vs Attacker's DRI. Midfielders get +5 here. Ties go to Defense.";
+          ruleHint.textContent = "Your DEF must beat the Attacker's DRI. Save your top DEF for the Box if you want!";
 
-          const zBonus = selCard ? getZoneBonus(selCard.pos, 1, false) : 0;
-          const effDef = selCard ? selCard.def + zBonus : null;
+          const effDef = selCard ? selCard.def : null;
 
           actionsBox.innerHTML = `
             <button class="btn btn-red btn-stacked" ${!selCard ? "disabled" : ""} onclick="submitMove('challenge')">
               <span>🛡️ Challenge</span>
-              <span class="btn-sub">${selCard ? `${effDef} DEF${zBonus ? " (+5)" : ""}` : "Pick a card"}</span>
+              <span class="btn-sub">${selCard ? `${effDef} DEF` : "Pick a card"}</span>
             </button>
           `;
         } else {
           promptEl.textContent = "Penalty Box Defense — Pick a defender and guess their move!";
-          ruleHint.textContent = "DEFs get +5 here. Guess right for +7 DEF to stop the shot!";
+          ruleHint.textContent = "Guess right for +8 DEF to block or tackle the attacker!";
 
-          const zBonus = selCard ? getZoneBonus(selCard.pos, 2, false) : 0;
-          const effDef = selCard ? selCard.def + zBonus : null;
+          const effDef = selCard ? selCard.def : null;
 
           actionsBox.innerHTML = `
             <button class="btn btn-red btn-stacked" ${!selCard ? "disabled" : ""} onclick="submitMove('block')">
               <span>🛡️ Block Shot</span>
-              <span class="btn-sub">${selCard ? `${effDef} DEF (+7 vs Shot)` : "Pick a card"}</span>
+              <span class="btn-sub">${selCard ? `${effDef} DEF (+8 vs Shot)` : "Pick a card"}</span>
             </button>
             <button class="btn btn-sky btn-stacked" ${!selCard ? "disabled" : ""} onclick="submitMove('tackle')">
               <span>🦶 Slide Tackle</span>
-              <span class="btn-sub">${selCard ? `${effDef} DEF (+7 vs Dribble)` : "Pick a card"}</span>
+              <span class="btn-sub">${selCard ? `${effDef} DEF (+8 vs Dribble)` : "Pick a card"}</span>
             </button>
           `;
         }
