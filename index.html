@@ -66,8 +66,7 @@
       color: var(--text-primary);
       font-family: var(--font-sans);
       line-height: 1.45;
-      overflow-x: hidden;
-      overscroll-behavior-y: none;
+      overflow-x: clip;
       -webkit-text-size-adjust: 100%;
       -webkit-font-smoothing: antialiased;
     }
@@ -1875,7 +1874,18 @@
         font-size: 13px;
       }
     }
-  </style>
+  
+/* Mobile scroll fix: keep root viewport as sole vertical scroll container */
+html {
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+}
+body {
+  overflow-x: clip;
+  overflow-y: visible;
+  overscroll-behavior-y: auto;
+}
+</style>
 </head>
 <body>
 
