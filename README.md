@@ -8,18 +8,19 @@ A phone-first tactical football trading card game set in a floodlit stadium aren
 
 ## Game Modes
 
-### 1. Stat Clash (Tactical Attribute TCG · 7–10 Cards)
-- **Equal Random Hands (7–10 Cards):** Both players receive the same number of random footballers (`7`, `8`, `9`, `10`, or random `7–10`), each with **6 attributes** (`PAC`, `DRI`, `PAS`, `SHO`, `PHY`, `DEF`) and a live **Active Card Ability**.
+### 1. Stat Clash (Single-Use Tactical TCG · 7–10 Cards)
+- **Equal Random Hands (7–10 Single-Use Cards):** Both players receive the same number of random footballers (`7`, `8`, `9`, `10`, or random `7–10`), each with **6 attributes** (`PAC`, `DRI`, `PAS`, `SHO`, `PHY`, `DEF`) and a live **Active Card Ability**.
+- **Single-Use Resource Management:** After every clash, **both played cards leave your hand** and cannot be replayed (loser's card is stamped **BENCHED**; winner scores **+1 Point**). No spamming one card — save your heavy hitters for favorable attributes or sacrifice a weak card on tough rounds.
 - **Position Type Wheel (+3):** Just like Pokémon TCG Weakness — `ATT` beats `MID`, `MID` beats `DEF`, and `DEF` beats `ATT` for a `+3` matchup edge.
 - **6 Active TCG Abilities:**
   - **Stopper** (`DEF`) — Cancels the rival card's ability completely.
-  - **Playmaker** (`MID` / `ATT`) — Even on a loss, recovers 1 previously benched card back into your hand.
+  - **Playmaker** (`MID` / `ATT`) — Even on a loss, recovers your **highest-OVR spent card** back into your hand for a second use.
   - **Finisher** (`ATT`) — Winning applies a `-4` debuff to the rival's next round card.
-  - **Engine** (`MID`) — Gains `+4` comeback power whenever you hold fewer cards than your rival.
+  - **Engine** (`MID`) — Gains `+4` comeback power whenever you trail in points.
   - **Speedster / Overlap Run** — Gains `+5` when matched against a `DEF` card.
   - **Captain Aura** (`94+ Icons`) — Wins ties and buffs your next round's card by `+3`.
 - **2x Tactical Boost Tokens (+5):** Each player starts with **2 Boost Tokens** per match. Arm `BOOST +5` before presenting to turn an underdog into a giant-killer.
-- **Win Condition:** Higher total keeps their card in hand while the loser's card gets stamped **BENCHED**. Most cards remaining wins (Sudden Death on ties).
+- **Win Condition:** After all rounds, **most Points (Rounds Won) wins** — ties draw fresh **Sudden Death** tiebreaker cards!
 
 ### 2. Dice Match (3D Dice TCG · First to 3 Goals)
 - **Pokémon TCG-Style Tabletop:** Field **1 Active Footballer**, **3 Bench Players**, and **1 Goalkeeper**. First to **3 Goals** wins.

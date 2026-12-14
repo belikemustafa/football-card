@@ -1173,7 +1173,7 @@
             <div class="mode-grid" role="radiogroup" aria-label="Game Mode">
               <button type="button" class="mode-btn active" data-mode="statclash" onclick="selectGameMode('statclash')">
                 <span class="mode-btn-head">STAT CLASH <span class="mode-tag">TCG</span></span>
-                <span class="mode-btn-desc">7–10 cards · Random stat · Abilities, Weakness &amp; Boost</span>
+                <span class="mode-btn-desc">7–10 single-use cards · Random stat · Abilities &amp; Boost</span>
               </button>
               <button type="button" class="mode-btn" data-mode="dice" onclick="selectGameMode('dice')">
                 <span class="mode-btn-head">DICE MATCH <span class="mode-tag" style="background:#384b3e;color:#f7f4ec;">3D</span></span>
@@ -1238,9 +1238,9 @@
 
       <header class="hud-top">
         <div class="score-cluster">
-          <span id="scMyCountChip" class="turn-chip">8 HAND</span>
+          <span id="scMyCountChip" class="turn-chip">0 PTS</span>
           <span id="scRoundChip" class="turn-chip gold">RD 1 / 8</span>
-          <span id="scOppCountChip" class="turn-chip opp">8 HAND</span>
+          <span id="scOppCountChip" class="turn-chip opp">0 PTS</span>
         </div>
         <div class="hud-actions">
           <button type="button" class="icon-pill" onclick="toggleSound()" aria-label="Toggle sound"><span class="sound-icon-slot"></span></button>
@@ -1254,7 +1254,7 @@
           <span id="scOppName" class="opp-label">RIVAL AI</span>
           <div id="scOppBacks" class="sc-card-backs"></div>
         </div>
-        <button type="button" id="scOppBenchedBtn" class="bench-pill-btn" onclick="openBenchedModal('opp')">Benched: 0</button>
+        <button type="button" id="scOppBenchedBtn" class="bench-pill-btn" onclick="openBenchedModal('opp')">Used: 0</button>
       </section>
 
       <section id="scAttrBanner" class="sc-attr-banner" aria-live="polite">
@@ -1286,7 +1286,7 @@
       <section class="sc-hand-section" aria-label="Your card hand">
         <div class="sc-hand-head">
           <span id="scHandTitle">YOUR HAND · TAP A CARD</span>
-          <button type="button" id="scMyBenchedBtn" class="bench-pill-btn" onclick="openBenchedModal('me')">Benched: 0</button>
+          <button type="button" id="scMyBenchedBtn" class="bench-pill-btn" onclick="openBenchedModal('me')">Used: 0</button>
         </div>
         <div id="scHandRail" class="sc-hand-rail"></div>
       </section>
@@ -1369,13 +1369,13 @@
     </div>
     <div class="rules-list">
       <div class="rule-row">
-        <strong>Stat Clash — Tactical Card Showdown (7–10 Cards)</strong>
-        <p>Both players receive an equal random hand of 7–10 footballers. Each round picks a random attribute (<strong>PAC, DRI, PAS, SHO, PHY, DEF</strong>). Higher total wins—the winner keeps their card and the <strong>loser's card gets benched</strong>! Most cards left in hand wins (Sudden Death if tied).</p>
+        <strong>Stat Clash — Single-Use Card Showdown (7–10 Cards)</strong>
+        <p>Both players get an equal random hand of 7–10 footballers. Each round picks a random attribute (<strong>PAC, DRI, PAS, SHO, PHY, DEF</strong>). Higher total scores <strong>+1 Point</strong>—and <strong>both played cards leave your hand</strong> (single-use; loser is stamped BENCHED). Save your stars or sacrifice weak cards smartly—most points wins (Sudden Death draw card if tied)!</p>
       </div>
       <div class="rule-row">
         <strong>Type Advantage, Active Abilities &amp; 2x Boost Tokens</strong>
         <p><strong>Position Wheel (+3):</strong> ATT beats MID, MID beats DEF, DEF beats ATT.<br/>
-        <strong>Abilities:</strong> <em>Stopper</em> cancels rival's ability; <em>Playmaker</em> recovers 1 benched card even on a loss; <em>Finisher</em> debuffs rival's next card by -4; <em>Engine</em> gets +4 when trailing; <em>Speedster</em> gets +5 vs DEF; <em>Captain</em> wins ties &amp; buffs your next card +3.<br/>
+        <strong>Abilities:</strong> <em>Stopper</em> cancels rival's ability; <em>Playmaker</em> recovers your best spent card back into your hand even on a loss; <em>Finisher</em> debuffs rival's next card by -4; <em>Engine</em> gets +4 when trailing in points; <em>Speedster</em> gets +5 vs DEF; <em>Captain</em> wins ties &amp; buffs your next card +3.<br/>
         <strong>Boost (+5):</strong> Each player has <strong>2 Boost Tokens</strong> per match—arm one to surge an underdog!</p>
       </div>
       <div class="rule-row">
@@ -1392,7 +1392,7 @@
   </dialog>
 
   <dialog id="benchedDialog" class="fc-dialog" closedby="any" aria-labelledby="benchedH1">
-    <div class="dlg-head"><h1 id="benchedH1">BENCHED CARDS</h1><form method="dialog"><button class="icon-pill">Close</button></form></div>
+    <div class="dlg-head"><h1 id="benchedH1">USED CARDS</h1><form method="dialog"><button class="icon-pill">Close</button></form></div>
     <div id="benchedBody"></div>
   </dialog>
 
@@ -2051,17 +2051,33 @@
       return {
         playMode, difficulty, handSize, totalRounds: handSize, round: 1, suddenDeath: false,
         attr: pickNextAttribute(null), phase: "pick", viewerSide: "p1",
-        p1: { name: p1Name, hand: dealt.p1Hand, benched: [], roundsWon: 0, boosts: 2, nextMod: 0 },
-        p2: { name: p2Name, hand: dealt.p2Hand, benched: [], roundsWon: 0, boosts: 2, nextMod: 0 },
+        p1: { name: p1Name, hand: dealt.p1Hand, played: [], benched: [], roundsWon: 0, boosts: 2, nextMod: 0 },
+        p2: { name: p2Name, hand: dealt.p2Hand, played: [], benched: [], roundsWon: 0, boosts: 2, nextMod: 0 },
         p1Pick: null, p2Pick: null, p1Boost: false, p2Boost: false,
         lastResult: null, winnerSide: null,
       };
     }
 
+    function dealSuddenDeathCards(state) {
+      const seen = new Set([...state.p1.hand, ...state.p2.hand, ...state.p1.played, ...state.p2.played]);
+      let pool = shuffle(OUTFIELD_DB.filter((p) => !seen.has(p.id))).sort((a, b) => b.ovr - a.ovr);
+      if (pool.length < 2) pool = shuffle(OUTFIELD_DB).sort((a, b) => b.ovr - a.ovr);
+      const idx = Math.floor(Math.random() * Math.max(1, Math.floor(pool.length / 2))) * 2;
+      const a = pool[idx], b = pool[Math.min(idx + 1, pool.length - 1)];
+      if (state.p1.hand.length === 0) state.p1.hand.push(a.id);
+      if (state.p2.hand.length === 0) state.p2.hand.push(b.id);
+    }
+
+    function isStatClashFinished(state) {
+      if (state.suddenDeath) return state.p1.roundsWon !== state.p2.roundsWon;
+      const doneReg = state.round >= state.totalRounds || state.p1.hand.length === 0 || state.p2.hand.length === 0;
+      return doneReg && state.p1.roundsWon !== state.p2.roundsWon;
+    }
+
     function chooseAiStatDecision(state) {
       const ai = state.p2;
       const k = state.attr.key;
-      const trailing = ai.hand.length < state.p1.hand.length;
+      const trailing = ai.roundsWon < state.p1.roundsWon;
       const scored = ai.hand.map((id) => {
         const c = PLAYER_MAP.get(id);
         let est = c[k];
@@ -2073,15 +2089,28 @@
       if (state.difficulty === "club") {
         return { cardId: scored[Math.floor(Math.random() * scored.length)].id, useBoost: false };
       }
-      const best = scored[0], worst = scored[scored.length - 1];
-      // Smart sacrifice when best card is weak
-      if (scored.length >= 3 && best.est < 82 && Math.random() < (state.difficulty === "legend" ? 0.7 : 0.45)) {
-        return { cardId: worst.id, useBoost: false };
+      const best = scored[0];
+      // Smart single-use sacrifice: if best stat is weak, dump lowest-OVR card to save stars for later rounds!
+      if (scored.length >= 3 && best.est < 81 && Math.random() < (state.difficulty === "legend" ? 0.72 : 0.45)) {
+        const lowestOvr = [...scored].sort((a, b) => a.c.ovr - b.c.ovr || a.est - b.est)[0];
+        return { cardId: lowestOvr.id, useBoost: false };
       }
       // Smart Boost when close/important round and AI has boosts left
-      const useBoost = ai.boosts > 0 && best.est >= 84 && best.est <= 92
-        && (trailing || state.round >= state.totalRounds - 2) && Math.random() < (state.difficulty === "legend" ? 0.55 : 0.35);
+      const useBoost = ai.boosts > 0 && best.est >= 83 && best.est <= 93
+        && (trailing || state.suddenDeath || state.round >= state.totalRounds - 2)
+        && Math.random() < (state.difficulty === "legend" ? 0.58 : 0.38);
       return { cardId: best.id, useBoost };
+    }
+
+    function recoverBestPlayedCard(team, excludeId) {
+      const candidates = team.played.filter((id) => id !== excludeId);
+      if (!candidates.length) return null;
+      candidates.sort((a, b) => PLAYER_MAP.get(b).ovr - PLAYER_MAP.get(a).ovr);
+      const rescued = candidates[0];
+      team.played = team.played.filter((id) => id !== rescued);
+      team.benched = team.benched.filter((id) => id !== rescued);
+      team.hand.push(rescued);
+      return rescued;
     }
 
     function resolveStatClashRound(state) {
@@ -2109,11 +2138,11 @@
       // Active Card Abilities (Pre-Compare)
       if (!p1Cancelled) {
         if (c1.ability?.id === "speedster" && c2.pos === "DEF") { v1 += 5; bonuses.push(`${shortName(c1.name)} SPEEDSTER +5`); }
-        if (c1.ability?.id === "engine" && state.p1.hand.length < state.p2.hand.length) { v1 += 4; bonuses.push(`${shortName(c1.name)} ENGINE +4`); }
+        if (c1.ability?.id === "engine" && state.p1.roundsWon < state.p2.roundsWon) { v1 += 4; bonuses.push(`${shortName(c1.name)} ENGINE +4`); }
       }
       if (!p2Cancelled) {
         if (c2.ability?.id === "speedster" && c1.pos === "DEF") { v2 += 5; bonuses.push(`${shortName(c2.name)} SPEEDSTER +5`); }
-        if (c2.ability?.id === "engine" && state.p2.hand.length < state.p1.hand.length) { v2 += 4; bonuses.push(`${shortName(c2.name)} ENGINE +4`); }
+        if (c2.ability?.id === "engine" && state.p2.roundsWon < state.p1.roundsWon) { v2 += 4; bonuses.push(`${shortName(c2.name)} ENGINE +4`); }
       }
 
       // Boost Tokens (+5)
@@ -2126,31 +2155,39 @@
       else if (!p1Cancelled && c1.ability?.id === "captain" && !(!p2Cancelled && c2.ability?.id === "captain")) { winner = "p1"; bonuses.push("CAPTAIN WINS TIE"); }
       else if (!p2Cancelled && c2.ability?.id === "captain" && !(!p1Cancelled && c1.ability?.id === "captain")) { winner = "p2"; bonuses.push("CAPTAIN WINS TIE"); }
 
-      // Post-Compare Active Abilities + Benching!
+      // Single-use rule: BOTH played cards leave their hands after the clash!
+      state.p1.hand = state.p1.hand.filter((id) => id !== c1.id);
+      state.p2.hand = state.p2.hand.filter((id) => id !== c2.id);
+      state.p1.played.push(c1.id);
+      state.p2.played.push(c2.id);
+
+      // Post-Compare Scoring, Benching & Active Abilities
       let extraNote = "";
       if (winner === "p1") {
         state.p1.roundsWon += 1;
-        state.p2.hand = state.p2.hand.filter((id) => id !== c2.id);
         state.p2.benched.push(c2.id);
         if (!p1Cancelled && c1.ability?.id === "finisher") { state.p2.nextMod -= 4; bonuses.push("FINISHER: RIVAL NEXT -4"); }
         if (!p1Cancelled && c1.ability?.id === "captain") { state.p1.nextMod += 3; bonuses.push("CAPTAIN: NEXT +3"); }
-        // Playmaker rescue on loss for P2!
-        if (!p2Cancelled && c2.ability?.id === "playmaker" && state.p2.benched.length >= 2) {
-          const rescued = state.p2.benched.shift();
-          state.p2.hand.push(rescued);
-          extraNote = ` ${shortName(c2.name)}'s Playmaker rescued ${shortName(PLAYER_MAP.get(rescued).name)}!`;
+        if (!p2Cancelled && c2.ability?.id === "playmaker") {
+          const rescued = recoverBestPlayedCard(state.p2, c2.id);
+          if (rescued) {
+            const rn = shortName(PLAYER_MAP.get(rescued).name);
+            bonuses.push(`PLAYMAKER RECOVERED ${rn.toUpperCase()}`);
+            extraNote = ` ${shortName(c2.name)} recovered ${rn} back to rival hand!`;
+          }
         }
       } else if (winner === "p2") {
         state.p2.roundsWon += 1;
-        state.p1.hand = state.p1.hand.filter((id) => id !== c1.id);
         state.p1.benched.push(c1.id);
         if (!p2Cancelled && c2.ability?.id === "finisher") { state.p1.nextMod -= 4; bonuses.push("FINISHER: YOUR NEXT -4"); }
         if (!p2Cancelled && c2.ability?.id === "captain") { state.p2.nextMod += 3; bonuses.push("CAPTAIN: RIVAL NEXT +3"); }
-        // Playmaker rescue on loss for P1!
-        if (!p1Cancelled && c1.ability?.id === "playmaker" && state.p1.benched.length >= 2) {
-          const rescued = state.p1.benched.shift();
-          state.p1.hand.push(rescued);
-          extraNote = ` Playmaker rescued ${shortName(PLAYER_MAP.get(rescued).name)} back to your hand!`;
+        if (!p1Cancelled && c1.ability?.id === "playmaker") {
+          const rescued = recoverBestPlayedCard(state.p1, c1.id);
+          if (rescued) {
+            const rn = shortName(PLAYER_MAP.get(rescued).name);
+            bonuses.push(`PLAYMAKER RECOVERED ${rn.toUpperCase()}`);
+            extraNote = ` Playmaker recovered ${rn} back to your hand!`;
+          }
         }
       }
 
@@ -2158,10 +2195,10 @@
       state.lastResult = {
         winner, c1Id: c1.id, c2Id: c2.id, v1, v2, attr: state.attr, bonuses,
         note: (winner === "p1"
-          ? `${c1.name} (${v1}) beats ${c2.name} (${v2}) — ${shortName(c2.name)} BENCHED!`
+          ? `${c1.name} (${v1}) beats ${c2.name} (${v2}) — +1 PT! Both cards spent.`
           : winner === "p2"
-          ? `${c2.name} (${v2}) beats ${c1.name} (${v1}) — ${shortName(c1.name)} BENCHED!`
-          : `Deadlock at ${v1} ${state.attr.code}! Both cards return to hand.`) + extraNote,
+          ? `${c2.name} (${v2}) beats ${c1.name} (${v1}) — ${shortName(c1.name)} BENCHED! Both cards spent.`
+          : `Draw at ${v1} ${state.attr.code}! Both cards spent — no point scored.`) + extraNote,
       };
 
       playSfx("flip");
@@ -2170,13 +2207,13 @@
         if (winner === "p1") {
           playSfx("win");
           spawnParticles("scTabletop", false);
-          spawnCallout("scTabletop", `${shortName(c2.name).toUpperCase()} BENCHED!`, "good");
+          spawnCallout("scTabletop", `+1 PT · ${shortName(c2.name).toUpperCase()} BENCHED!`, "good");
         } else if (winner === "p2") {
           playSfx("save");
           spawnParticles("scTabletop", false);
           spawnCallout("scTabletop", `${shortName(c1.name).toUpperCase()} BENCHED`, "bad");
         } else {
-          spawnCallout("scTabletop", "DRAW · RETRY");
+          spawnCallout("scTabletop", "DRAW · BOTH SPENT");
         }
       }, 240);
     }
@@ -2227,11 +2264,14 @@
     window.scNextRound = function () {
       if (!scGame || scGame.phase !== "reveal") return;
       playSfx("tap");
-      if (scGame.p1.hand.length === 0 || scGame.p2.hand.length === 0) { finishStatClash(); return; }
-      if (scGame.suddenDeath && scGame.p1.hand.length !== scGame.p2.hand.length) { finishStatClash(); return; }
-      if (!scGame.suddenDeath && scGame.round >= scGame.totalRounds) {
-        if (scGame.p1.hand.length !== scGame.p2.hand.length) { finishStatClash(); return; }
+      if (isStatClashFinished(scGame)) { finishStatClash(); return; }
+
+      const doneReg = scGame.round >= scGame.totalRounds || scGame.p1.hand.length === 0 || scGame.p2.hand.length === 0;
+      if (doneReg && scGame.p1.roundsWon === scGame.p2.roundsWon) {
         scGame.suddenDeath = true;
+      }
+      if (scGame.p1.hand.length === 0 || scGame.p2.hand.length === 0) {
+        dealSuddenDeathCards(scGame);
       }
 
       scGame.round += 1;
@@ -2242,7 +2282,7 @@
 
       if (scGame.playMode === "local") {
         document.getElementById("passH1").textContent = `PASS TO ${scGame.p1.name.toUpperCase()}`;
-        document.getElementById("passSub").textContent = `Round ${scGame.round}: ${scGame.attr.name} (${scGame.attr.code})`;
+        document.getElementById("passSub").textContent = `${scGame.suddenDeath ? "Sudden Death" : `Round ${scGame.round}`}: ${scGame.attr.name} (${scGame.attr.code})`;
         document.getElementById("passDialog").showModal();
       }
 
@@ -2274,17 +2314,17 @@
 
     function finishStatClash() {
       scGame.phase = "finished";
-      scGame.winnerSide = scGame.p1.hand.length > scGame.p2.hand.length ? "p1" : "p2";
+      scGame.winnerSide = scGame.p1.roundsWon > scGame.p2.roundsWon ? "p1" : "p2";
       renderStatClash();
       const iWon = scGame.winnerSide === "p1";
-      document.getElementById("endSubLbl").textContent = scGame.suddenDeath ? "SUDDEN DEATH · CARDS IN HAND" : `${scGame.totalRounds} ROUNDS · CARDS LEFT IN HAND`;
+      document.getElementById("endSubLbl").textContent = scGame.suddenDeath ? "SUDDEN DEATH · FINAL SCORE" : `${scGame.totalRounds} ROUNDS · SINGLE-USE TCG`;
       document.getElementById("endH1").textContent = scGame.playMode === "local" ? `${scGame[scGame.winnerSide].name.toUpperCase()} WINS` : iWon ? "VICTORY" : "DEFEAT";
       document.getElementById("endP1Name").textContent = scGame.p1.name;
-      document.getElementById("endP1Score").textContent = scGame.p1.hand.length;
+      document.getElementById("endP1Score").textContent = scGame.p1.roundsWon;
       document.getElementById("endP2Name").textContent = scGame.p2.name;
-      document.getElementById("endP2Score").textContent = scGame.p2.hand.length;
-      document.getElementById("endMidTag").textContent = "CARDS";
-      document.getElementById("endSummary").textContent = `Rounds Won: ${scGame.p1.roundsWon} - ${scGame.p2.roundsWon} · Opponent Benched: ${scGame.p2.benched.length}`;
+      document.getElementById("endP2Score").textContent = scGame.p2.roundsWon;
+      document.getElementById("endMidTag").textContent = "PTS";
+      document.getElementById("endSummary").textContent = `Cards Spent: ${scGame.p1.played.length} · Opponent Benched: ${scGame.p2.benched.length}`;
       document.getElementById("endDialog").showModal();
       playSfx("whistle");
       if (iWon || scGame.playMode === "local") spawnParticles("scTabletop", true);
@@ -2294,10 +2334,10 @@
       if (!scGame) return;
       const mySide = scGame.viewerSide, oppSide = mySide === "p1" ? "p2" : "p1";
       const team = who === "me" ? scGame[mySide] : scGame[oppSide];
-      document.getElementById("benchedH1").textContent = `${team.name.toUpperCase()} BENCHED (${team.benched.length})`;
-      document.getElementById("benchedBody").innerHTML = team.benched.length
-        ? `<div class="benched-grid">${team.benched.map((id) => renderFullTcgCardHTML(id)).join("")}</div>`
-        : `<p style="text-align:center; color:var(--ink-soft); font-size:13px;">No cards benched yet.</p>`;
+      document.getElementById("benchedH1").textContent = `${team.name.toUpperCase()} USED (${team.played.length})`;
+      document.getElementById("benchedBody").innerHTML = team.played.length
+        ? `<div class="benched-grid">${team.played.map((id) => renderFullTcgCardHTML(id, { showBenchedStamp: team.benched.includes(id), extraClass: team.benched.includes(id) ? "sc-card-benched" : "" })).join("")}</div>`
+        : `<p style="text-align:center; color:var(--ink-soft); font-size:13px;">No cards played yet.</p>`;
       document.getElementById("benchedDialog").showModal();
     };
 
@@ -2306,13 +2346,13 @@
       const mySide = scGame.viewerSide, oppSide = mySide === "p1" ? "p2" : "p1";
       const me = scGame[mySide], opp = scGame[oppSide], attr = scGame.attr;
 
-      document.getElementById("scMyCountChip").textContent = `${me.hand.length} HAND`;
-      document.getElementById("scOppCountChip").textContent = `${opp.hand.length} HAND`;
+      document.getElementById("scMyCountChip").textContent = `${me.roundsWon} PTS`;
+      document.getElementById("scOppCountChip").textContent = `${opp.roundsWon} PTS`;
       document.getElementById("scRoundChip").textContent = scGame.suddenDeath ? "SUDDEN DEATH" : `RD ${scGame.round} / ${scGame.totalRounds}`;
       document.getElementById("scOppName").textContent = opp.name;
       document.getElementById("scOppBacks").innerHTML = Array.from({ length: Math.min(10, opp.hand.length) }, () => `<span class="sc-mini-back"></span>`).join("");
-      document.getElementById("scOppBenchedBtn").textContent = `Benched: ${opp.benched.length}`;
-      document.getElementById("scMyBenchedBtn").textContent = `Benched: ${me.benched.length}`;
+      document.getElementById("scOppBenchedBtn").textContent = `Used: ${opp.played.length}`;
+      document.getElementById("scMyBenchedBtn").textContent = `Used: ${me.played.length}`;
 
       document.getElementById("scAttrName").textContent = attr.name;
       document.getElementById("scAttrCode").textContent = attr.code;
@@ -2349,12 +2389,11 @@
             <span style="opacity:0.4; font-size:16px;">-</span>
             <span style="color:${iLost ? "var(--crimson)" : "var(--ink)"};">${oppVal}</span>
           </div>
-          <span class="sc-verdict ${iWon ? "win" : iLost ? "lose" : "draw"}">${iWon ? "WIN" : iLost ? "BENCHED" : "DRAW"}</span>
+          <span class="sc-verdict ${iWon ? "win" : iLost ? "lose" : "draw"}">${iWon ? "+1 PT" : iLost ? "BENCHED" : "DRAW"}</span>
         `;
 
-        const isDone = scGame.p1.hand.length === 0 || scGame.p2.hand.length === 0
-          || (scGame.suddenDeath && scGame.p1.hand.length !== scGame.p2.hand.length)
-          || (!scGame.suddenDeath && scGame.round >= scGame.totalRounds && scGame.p1.hand.length !== scGame.p2.hand.length);
+        const isDone = isStatClashFinished(scGame);
+        const goingSD = !isDone && (scGame.round >= scGame.totalRounds || scGame.p1.hand.length === 0 || scGame.p2.hand.length === 0);
 
         const chipsHtml = res.bonuses.length
           ? `<div class="sc-bonuses-strip">${res.bonuses.map((b) => `<span class="bonus-chip">${escapeHtml(b)}</span>`).join("")}</div>`
@@ -2364,7 +2403,7 @@
           ${chipsHtml}
           <div class="sc-result-note">${escapeHtml(res.note)}</div>
           <button type="button" class="btn btn-gold" style="width:100%; max-width:270px;" onclick="scNextRound()">
-            ${isDone ? "Final Result" : "Next Attribute Round"}
+            ${isDone ? "Final Result" : goingSD ? "Sudden Death Draw" : "Next Attribute Round"}
           </button>
         `;
       } else {
@@ -2395,7 +2434,7 @@
       }
 
       document.getElementById("scHandTitle").textContent = scGame.phase === "pick"
-        ? `${me.name.toUpperCase()} · TAP A CARD FOR ${attr.code}`
+        ? `${me.name.toUpperCase()} · ${me.hand.length} LEFT · TAP FOR ${attr.code}`
         : `${me.name.toUpperCase()} · ${me.hand.length} CARDS LEFT`;
 
       document.getElementById("scHandRail").innerHTML = me.hand.map((id) => {
