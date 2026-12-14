@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>PITCH CLASH — Football Collectible Card Game</title>
-  <meta name="description" content="Immersive football TCG with 174 stars & legends. Play Stat Clash (7-10 card attribute duels with TCG abilities, type advantage & boost tokens) or Dice Match (3D tactical dice & bench subs)." />
+  <meta name="description" content="Immersive football TCG with 174 stars & legends. Play Stat Clash (7-10 single-use card attribute duels with TCG abilities & type advantage) or Dice Match (3D tactical dice & bench subs)." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -890,7 +890,7 @@
     .hud-actions { display: flex; align-items: center; gap: 5px; }
 
     /* =========================================================================
-       MODE 1: STAT CLASH (TACTICAL ATTRIBUTE TCG WITH BOOST & MATCHUP WHEEL!)
+       MODE 1: STAT CLASH (SINGLE-USE TACTICAL ATTRIBUTE TCG!)
     ========================================================================= */
     .sc-opp-strip {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -1101,7 +1101,7 @@
     .sc-verdict.lose { background: rgba(224, 66, 66, 0.18); color: #ff9d9d; border: 1px solid rgba(224, 66, 66, 0.4); }
     .sc-verdict.draw { background: rgba(223, 179, 72, 0.18); color: var(--gold-hi); border: 1px solid rgba(223, 179, 72, 0.4); }
 
-    /* Stat Clash Controls (Present + Tactical Boost Token!) */
+    /* Stat Clash Controls */
     .sc-action-dock {
       width: 100%;
       display: flex;
@@ -1111,36 +1111,10 @@
     }
     .sc-btn-row {
       width: 100%;
-      max-width: 340px;
+      max-width: 290px;
       display: flex;
       gap: 7px;
       align-items: stretch;
-    }
-    .boost-toggle {
-      flex: 0 0 auto;
-      padding: 0 12px;
-      border-radius: 10px;
-      background: rgba(11, 18, 13, 0.9);
-      border: 1.5px solid rgba(223, 179, 72, 0.5);
-      color: var(--gold-hi);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      line-height: 1.15;
-      transition: background-color 140ms ease, transform 120ms ease, box-shadow 150ms ease;
-    }
-    .boost-toggle:active:not(:disabled) { transform: scale(0.95); }
-    .boost-toggle.armed {
-      background: linear-gradient(180deg, #fce59f 0%, #dfb348 100%);
-      color: #140f05;
-      border-color: #fff5d1;
-      box-shadow: 0 0 18px rgba(223, 179, 72, 0.55);
     }
 
     .sc-bonuses-strip {
@@ -1440,7 +1414,7 @@
 
         <div class="lobby-hero-copy">
           <h1 class="lobby-h1">ONE CARD.<br /><span>TOTAL GLORY.</span></h1>
-          <p id="lobbyModeTagline" class="lobby-tagline">Single-use attribute duels · Abilities, Weakness &amp; Boost</p>
+          <p id="lobbyModeTagline" class="lobby-tagline">Single-use attribute duels · Abilities &amp; Type Advantage</p>
         </div>
 
         <div class="lobby-fan-wrap">
@@ -1663,10 +1637,9 @@
         <p>Both players get an equal random hand of 7–10 footballers. Each round picks a random attribute (<strong>PAC, DRI, PAS, SHO, PHY, DEF</strong>). Higher total scores <strong>+1 Point</strong>—and <strong>both played cards leave your hand</strong> (single-use; loser is stamped BENCHED). Save your stars or sacrifice weak cards smartly—most points wins (Sudden Death draw card if tied)!</p>
       </div>
       <div class="rule-row">
-        <strong>Type Advantage, Active Abilities &amp; 2x Boost Tokens</strong>
+        <strong>Type Advantage &amp; Active Abilities</strong>
         <p><strong>Position Wheel (+3):</strong> ATT beats MID, MID beats DEF, DEF beats ATT.<br/>
-        <strong>Abilities:</strong> <em>Stopper</em> cancels rival's ability; <em>Playmaker</em> recovers your best spent card back into your hand even on a loss; <em>Finisher</em> debuffs rival's next card by -4; <em>Engine</em> gets +4 when trailing in points; <em>Speedster</em> gets +5 vs DEF; <em>Captain</em> wins ties &amp; buffs your next card +3.<br/>
-        <strong>Boost (+5):</strong> Each player has <strong>2 Boost Tokens</strong> per match—arm one to surge an underdog!</p>
+        <strong>Abilities:</strong> <em>Stopper</em> cancels rival's ability; <em>Playmaker</em> recovers your best spent card back into your hand even on a loss; <em>Finisher</em> debuffs rival's next card by -4; <em>Engine</em> gets +4 when trailing in points; <em>Speedster</em> gets +5 vs DEF; <em>Captain</em> wins ties &amp; buffs your next card +3.</p>
       </div>
       <div class="rule-row">
         <strong>Dice Match — 3D Dice TCG (First to 3 Goals)</strong>
@@ -2381,7 +2354,7 @@
     }
 
     /* =========================================================================
-       5. MODE 1 ENGINE: STAT CLASH (ACTIVE ABILITIES + TYPE WHEEL + 2x BOOST!)
+       5. MODE 1 ENGINE: STAT CLASH (SINGLE-USE + ACTIVE ABILITIES + TYPE WHEEL!)
     ========================================================================= */
     let activeMode = "statclash";
     let playVsMode = "ai";
@@ -2389,7 +2362,6 @@
     let difficulty = "pro";
     let scGame = null;
     let scSelectedId = null;
-    let scBoostArmed = false;
     let scSpinTimer = null;
     let scNeedsDealAnim = false;
 
@@ -2418,9 +2390,9 @@
       return {
         playMode, difficulty, handSize, totalRounds: handSize, round: 1, suddenDeath: false,
         attr: pickNextAttribute(null), phase: "pick", viewerSide: "p1",
-        p1: { name: p1Name, hand: dealt.p1Hand, played: [], benched: [], roundsWon: 0, streak: 0, boosts: 2, nextMod: 0 },
-        p2: { name: p2Name, hand: dealt.p2Hand, played: [], benched: [], roundsWon: 0, streak: 0, boosts: 2, nextMod: 0 },
-        p1Pick: null, p2Pick: null, p1Boost: false, p2Boost: false,
+        p1: { name: p1Name, hand: dealt.p1Hand, played: [], benched: [], roundsWon: 0, streak: 0, nextMod: 0 },
+        p2: { name: p2Name, hand: dealt.p2Hand, played: [], benched: [], roundsWon: 0, streak: 0, nextMod: 0 },
+        p1Pick: null, p2Pick: null,
         lastResult: null, winnerSide: null,
       };
     }
@@ -2445,28 +2417,46 @@
       const ai = state.p2;
       const k = state.attr.key;
       const trailing = ai.roundsWon < state.p1.roundsWon;
+      const otherKeys = ATTRS.map((a) => a.key).filter((ak) => ak !== k);
+
       const scored = ai.hand.map((id) => {
         const c = PLAYER_MAP.get(id);
-        let est = c[k];
+        let est = c[k] + (ai.nextMod || 0);
         if (c.ability?.id === "engine" && trailing) est += 4;
         if (c.ability?.id === "speedster") est += 2;
-        return { id, c, est };
+        if (c.ability?.id === "captain") est += 1.5;
+        if (c.ability?.id === "finisher") est += 1.5;
+        if (c.ability?.id === "stopper") est += 1;
+        const topOthers = otherKeys.map((ok) => c[ok]).sort((a, b) => b - a);
+        const futureVal = (topOthers[0] + topOthers[1]) / 2;
+        const efficiency = est - futureVal * 0.35;
+        return { id, c, est, futureVal, efficiency };
       }).sort((a, b) => b.est - a.est);
 
       if (state.difficulty === "club") {
-        return { cardId: scored[Math.floor(Math.random() * scored.length)].id, useBoost: false };
+        const pool = scored.slice(0, Math.min(3, scored.length));
+        return { cardId: pool[Math.floor(Math.random() * pool.length)].id };
       }
+
       const best = scored[0];
-      // Smart single-use sacrifice: if best stat is weak, dump lowest-OVR card to save stars for later rounds!
-      if (scored.length >= 3 && best.est < 81 && Math.random() < (state.difficulty === "legend" ? 0.72 : 0.45)) {
-        const lowestOvr = [...scored].sort((a, b) => a.c.ovr - b.c.ovr || a.est - b.est)[0];
-        return { cardId: lowestOvr.id, useBoost: false };
+      const weakCut = state.difficulty === "legend" ? 86 : 83;
+      const sacProb = state.difficulty === "legend" ? 0.88 : 0.68;
+
+      // Smart single-use sacrifice when this attribute is weak for AI's hand
+      if (scored.length >= 3 && best.est < weakCut && Math.random() < sacProb) {
+        // Legend AI tactically sacrifices a weak Playmaker to recover a spent 92+ superstar!
+        if (state.difficulty === "legend" && ai.played.some((pid) => PLAYER_MAP.get(pid).ovr >= 92)) {
+          const pmSac = scored.find((s) => s.c.ability?.id === "playmaker" && s.est < 86);
+          if (pmSac) return { cardId: pmSac.id };
+        }
+        const dump = [...scored].sort((a, b) => a.futureVal - b.futureVal || a.c.ovr - b.c.ovr)[0];
+        return { cardId: dump.id };
       }
-      // Smart Boost when close/important round and AI has boosts left
-      const useBoost = ai.boosts > 0 && best.est >= 83 && best.est <= 93
-        && (trailing || state.suddenDeath || state.round >= state.totalRounds - 2)
-        && Math.random() < (state.difficulty === "legend" ? 0.58 : 0.38);
-      return { cardId: best.id, useBoost };
+
+      // Among top contenders (within 2 pts of best), pick the specialist that preserves higher future value!
+      const contenders = scored.filter((s) => best.est - s.est <= 2);
+      contenders.sort((a, b) => b.efficiency - a.efficiency);
+      return { cardId: contenders[0].id };
     }
 
     function recoverBestPlayedCard(team, excludeId) {
@@ -2511,10 +2501,6 @@
         if (c2.ability?.id === "speedster" && c1.pos === "DEF") { v2 += 5; bonuses.push(`${shortName(c2.name)} SPEEDSTER +5`); }
         if (c2.ability?.id === "engine" && state.p2.roundsWon < state.p1.roundsWon) { v2 += 4; bonuses.push(`${shortName(c2.name)} ENGINE +4`); }
       }
-
-      // Boost Tokens (+5)
-      if (state.p1Boost && state.p1.boosts > 0) { state.p1.boosts -= 1; v1 += 5; bonuses.push(`${state.p1.name} BOOST +5`); }
-      if (state.p2Boost && state.p2.boosts > 0) { state.p2.boosts -= 1; v2 += 5; bonuses.push(`${state.p2.name} BOOST +5`); }
 
       let winner = "draw";
       if (v1 > v2) winner = "p1";
@@ -2603,26 +2589,17 @@
       renderStatClash();
     };
 
-    window.scToggleBoost = function () {
-      if (!scGame || scGame.phase !== "pick") return;
-      if (scGame[scGame.viewerSide].boosts <= 0) return;
-      scBoostArmed = !scBoostArmed;
-      playSfx(scBoostArmed ? "boost" : "tap");
-      renderStatClash();
-    };
-
     window.scPresentCard = function () {
       if (!scGame || scGame.phase !== "pick" || !scSelectedId) return;
       const side = scGame.viewerSide;
-      if (side === "p1") { scGame.p1Pick = scSelectedId; scGame.p1Boost = scBoostArmed; }
-      else { scGame.p2Pick = scSelectedId; scGame.p2Boost = scBoostArmed; }
-      scSelectedId = null; scBoostArmed = false;
+      if (side === "p1") scGame.p1Pick = scSelectedId;
+      else scGame.p2Pick = scSelectedId;
+      scSelectedId = null;
       playSfx("tap");
 
       if (scGame.playMode === "ai") {
         const aiDec = chooseAiStatDecision(scGame);
         scGame.p2Pick = aiDec.cardId;
-        scGame.p2Boost = aiDec.useBoost;
         resolveStatClashRound(scGame);
         return;
       }
@@ -2655,8 +2632,8 @@
       scGame.round += 1;
       scGame.attr = pickNextAttribute(scGame.attr.key);
       scGame.phase = "pick"; scGame.viewerSide = "p1";
-      scGame.p1Pick = null; scGame.p2Pick = null; scGame.p1Boost = false; scGame.p2Boost = false;
-      scGame.lastResult = null; scSelectedId = null; scBoostArmed = false;
+      scGame.p1Pick = null; scGame.p2Pick = null;
+      scGame.lastResult = null; scSelectedId = null;
 
       if (scGame.playMode === "local") {
         document.getElementById("passH1").textContent = `PASS TO ${scGame.p1.name.toUpperCase()}`;
@@ -2801,11 +2778,11 @@
         `;
       } else {
         const selP = scSelectedId ? PLAYER_MAP.get(scSelectedId) : null;
-        const modTotal = (me.nextMod || 0) + (scBoostArmed ? 5 : 0);
+        const modTotal = me.nextMod || 0;
         const selVal = selP ? selP[attr.key] + modTotal : null;
 
         mySlot.innerHTML = selP
-          ? renderFullTcgCardHTML(scSelectedId, { hotAttr: attr.key, hotOverrideVal: selVal, arenaHero: true, inspectOnTap: true, extraClass: "sc-slam-in" })
+          ? renderFullTcgCardHTML(scSelectedId, { hotAttr: attr.key, hotOverrideVal: selVal, inspectOnTap: true, extraClass: "sc-slam-in" })
           : `<div class="sc-empty-slot"><span>PICK A CARD</span><span>${attr.code}</span></div>`;
         if (selP) bindCardTilt(mySlot);
 
@@ -2816,10 +2793,6 @@
         dock.innerHTML = `
           ${carryNote}
           <div class="sc-btn-row">
-            <button type="button" class="boost-toggle ${scBoostArmed ? "armed" : ""}" ${me.boosts <= 0 ? "disabled" : ""} onclick="scToggleBoost()">
-              <span>BOOST +5</span>
-              <span style="font-size:8.5px; opacity:0.85;">${me.boosts} LEFT</span>
-            </button>
             <button type="button" class="btn btn-green" style="flex:1;" ${!selP ? "disabled" : ""} onclick="scPresentCard()">
               ${selP ? `Play ${shortName(selP.name)} (${selVal})` : "Pick Card Below"}
             </button>
@@ -3219,7 +3192,7 @@
       const modeTag = document.getElementById("lobbyModeTagline");
       if (modeTag) {
         modeTag.textContent = activeMode === "statclash"
-          ? "Single-use attribute duels · Abilities, Weakness & Boost"
+          ? "Single-use attribute duels · Abilities & Type Advantage"
           : "3D tactical dice · Gold 6 momentum & Super Sub bench";
       }
       const qBtn = document.getElementById("lobbyQuickModeBtn");
@@ -3284,7 +3257,7 @@
       window.scrollTo(0, 0);
 
       if (activeMode === "statclash") {
-        game = null; scSelectedId = null; scBoostArmed = false; scNeedsDealAnim = true;
+        game = null; scSelectedId = null; scNeedsDealAnim = true;
         scGame = createStatClash(playMode, p1Name, p2Name);
         [...scGame.p1.hand, ...scGame.p2.hand].forEach(queuePlayerImage);
         transitionView("statClashView");
@@ -3331,7 +3304,7 @@
 
     window.exitToLobby = function () {
       clearTimeout(aiTimer); clearInterval(scSpinTimer);
-      game = null; scGame = null; scSelectedId = null; scBoostArmed = false;
+      game = null; scGame = null; scSelectedId = null;
       ["exitDialog", "endDialog", "passDialog", "scoutDialog", "benchedDialog", "setupDialog"].forEach((id) => {
         const d = document.getElementById(id); if (d?.open) d.close();
       });

@@ -19,7 +19,6 @@ A phone-first tactical football trading card game set in a floodlit stadium aren
   - **Engine** (`MID`) — Gains `+4` comeback power whenever you trail in points.
   - **Speedster / Overlap Run** — Gains `+5` when matched against a `DEF` card.
   - **Captain Aura** (`94+ Icons`) — Wins ties and buffs your next round's card by `+3`.
-- **2x Tactical Boost Tokens (+5):** Each player starts with **2 Boost Tokens** per match. Arm `BOOST +5` before presenting to turn an underdog into a giant-killer.
 - **Win Condition:** After all rounds, **most Points (Rounds Won) wins** — ties draw fresh **Sudden Death** tiebreaker cards!
 
 ### 2. Dice Match (3D Dice TCG · First to 3 Goals)
