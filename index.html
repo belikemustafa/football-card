@@ -1111,10 +1111,48 @@
     }
     .sc-btn-row {
       width: 100%;
-      max-width: 290px;
+      max-width: 344px;
       display: flex;
       gap: 7px;
       align-items: stretch;
+    }
+    .draw-card-btn {
+      flex: 0 0 auto;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(223, 179, 72, 0.2) 0%, rgba(12, 22, 15, 0.94) 100%);
+      border: 1.5px solid rgba(223, 179, 72, 0.65);
+      color: var(--gold-hi);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      transition: transform 120ms ease, filter 140ms ease, border-color 140ms ease;
+    }
+    .draw-card-btn:active:not(:disabled) { transform: scale(0.95); }
+    @media (hover: hover) and (pointer: fine) {
+      .draw-card-btn:hover:not(:disabled) { filter: brightness(1.12); border-color: #fff3c6; }
+    }
+    .sc-new-ribbon {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      z-index: 8;
+      padding: 1.5px 5px;
+      border-radius: 4px;
+      background: var(--gold-hi);
+      color: #140f05;
+      font-family: var(--font-mono);
+      font-size: 7px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
     }
 
     .sc-bonuses-strip {
@@ -1433,7 +1471,7 @@
           <div class="lobby-meta-row">
             <button type="button" id="lobbyQuickModeBtn" class="meta-ghost-btn" onclick="togglePlayVsMode()">VS <strong>AI · PRO</strong></button>
             <button type="button" id="lobbySetupBtn" class="meta-ghost-btn" onclick="openSetup()">
-              <span id="lobbySetupSummary">7–10 CARDS · SETUP</span>
+              <span id="lobbySetupSummary">10 ROUNDS · SETUP</span>
             </button>
           </div>
         </div>
@@ -1597,14 +1635,24 @@
           <button type="button" data-vs="local" onclick="setPlayVsMode('local')">2P Local</button>
         </div>
       </div>
+      <div id="roundsRow">
+        <span class="lbl">Stat Clash Rounds</span>
+        <div class="seg" style="grid-template-columns:repeat(5, 1fr);" role="group" aria-label="Number of rounds">
+          <button type="button" data-rounds="5" onclick="setRounds(5)">5</button>
+          <button type="button" data-rounds="7" onclick="setRounds(7)">7</button>
+          <button type="button" data-rounds="10" class="active" onclick="setRounds(10)">10</button>
+          <button type="button" data-rounds="12" onclick="setRounds(12)">12</button>
+          <button type="button" data-rounds="15" onclick="setRounds(15)">15</button>
+        </div>
+      </div>
       <div id="handSizeRow">
-        <span class="lbl">Stat Clash Hand Size</span>
+        <span class="lbl">Starting Hand Size</span>
         <div class="seg seg-5" role="group" aria-label="Cards per hand">
-          <button type="button" data-hsize="rand" class="active" onclick="setHandSize('rand')">7–10 Rnd</button>
+          <button type="button" data-hsize="rand" onclick="setHandSize('rand')">7–10 Rnd</button>
           <button type="button" data-hsize="7" onclick="setHandSize(7)">7</button>
           <button type="button" data-hsize="8" onclick="setHandSize(8)">8</button>
           <button type="button" data-hsize="9" onclick="setHandSize(9)">9</button>
-          <button type="button" data-hsize="10" onclick="setHandSize(10)">10</button>
+          <button type="button" data-hsize="10" class="active" onclick="setHandSize(10)">10</button>
         </div>
       </div>
       <div class="form-2col">
@@ -1633,8 +1681,8 @@
     </div>
     <div class="rules-list">
       <div class="rule-row">
-        <strong>Stat Clash — Single-Use Card Showdown (7–10 Cards)</strong>
-        <p>Both players get an equal random hand of 7–10 footballers. Each round picks a random attribute (<strong>PAC, DRI, PAS, SHO, PHY, DEF</strong>). Higher total scores <strong>+1 Point</strong>—and <strong>both played cards leave your hand</strong> (single-use; loser is stamped BENCHED). Save your stars or sacrifice weak cards smartly—most points wins (Sudden Death draw card if tied)!</p>
+        <strong>Stat Clash — Single-Use Showdown (Default 10 Rounds)</strong>
+        <p>Both players start with equal random hands and battle across your chosen number of rounds (default <strong>10</strong>; customizable in Setup). Each round picks a random attribute (<strong>PAC, DRI, PAS, SHO, PHY, DEF</strong>). Once per round you can tap <strong>Draw Card</strong> to pull a random footballer from the deck—play them if they're better, or play another card and <strong>keep the drawn card in your deck</strong>! Both played cards leave your hand; most points wins (Sudden Death if tied).</p>
       </div>
       <div class="rule-row">
         <strong>Type Advantage &amp; Active Abilities</strong>
@@ -2299,7 +2347,7 @@
       const cached = imageCache.get(p.id);
       const tier = p.ovr >= 92 ? "tier-icon" : p.ovr >= 89 ? "tier-star" : "tier-pro";
       const stars = p.ovr >= 94 ? "★★★" : p.ovr >= 91 ? "★★" : "★";
-      const { hotAttr = null, extraClass = "", showHotPill = false, hotOverrideVal = null, showBenchedStamp = false, compactHand = false, inspectOnTap = false } = opts;
+      const { hotAttr = null, extraClass = "", showHotPill = false, hotOverrideVal = null, showBenchedStamp = false, compactHand = false, inspectOnTap = false, isNewDraw = false } = opts;
 
       const hotObj = hotAttr ? ATTRS.find((a) => a.key === hotAttr) : null;
       const hotValDisplay = hotAttr ? (hotOverrideVal !== null ? hotOverrideVal : p[hotAttr]) : null;
@@ -2329,6 +2377,7 @@
         <div class="tcg-card portrait-size ${compactHand ? "hand-mini" : ""} ${tier} ${extraClass}" ${tapAttr}>
           <div class="tcg-inner">
             <div class="tcg-holo" aria-hidden="true"></div>
+            ${isNewDraw ? `<span class="sc-new-ribbon">NEW</span>` : ""}
             <div class="p-head">
               <div class="p-ovr-stack">
                 <span class="p-ovr">${p.ovr}</span>
@@ -2358,10 +2407,12 @@
     ========================================================================= */
     let activeMode = "statclash";
     let playVsMode = "ai";
-    let handSizeSetting = "rand";
+    let roundsSetting = 10;
+    let handSizeSetting = 10;
     let difficulty = "pro";
     let scGame = null;
     let scSelectedId = null;
+    let scJustDrawnId = null;
     let scSpinTimer = null;
     let scNeedsDealAnim = false;
 
@@ -2386,15 +2437,30 @@
 
     function createStatClash(playMode, p1Name, p2Name) {
       const handSize = handSizeSetting === "rand" ? (7 + Math.floor(Math.random() * 4)) : Number(handSizeSetting);
+      const totalRounds = Number(roundsSetting) || 10;
       const dealt = dealStatClashHands(handSize);
       return {
-        playMode, difficulty, handSize, totalRounds: handSize, round: 1, suddenDeath: false,
+        playMode, difficulty, handSize, totalRounds, round: 1, suddenDeath: false,
         attr: pickNextAttribute(null), phase: "pick", viewerSide: "p1",
-        p1: { name: p1Name, hand: dealt.p1Hand, played: [], benched: [], roundsWon: 0, streak: 0, nextMod: 0 },
-        p2: { name: p2Name, hand: dealt.p2Hand, played: [], benched: [], roundsWon: 0, streak: 0, nextMod: 0 },
+        p1: { name: p1Name, hand: dealt.p1Hand, played: [], benched: [], roundsWon: 0, streak: 0, nextMod: 0, drawnThisRound: false },
+        p2: { name: p2Name, hand: dealt.p2Hand, played: [], benched: [], roundsWon: 0, streak: 0, nextMod: 0, drawnThisRound: false },
         p1Pick: null, p2Pick: null,
         lastResult: null, winnerSide: null,
       };
+    }
+
+    function drawFreshCardFor(state, side) {
+      const seen = new Set([...state.p1.hand, ...state.p2.hand, ...state.p1.played, ...state.p2.played]);
+      let pool = OUTFIELD_DB.filter((p) => !seen.has(p.id));
+      if (!pool.length) {
+        const inHands = new Set([...state.p1.hand, ...state.p2.hand]);
+        pool = OUTFIELD_DB.filter((p) => !inHands.has(p.id));
+      }
+      if (!pool.length) pool = OUTFIELD_DB;
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      state[side].hand.unshift(picked.id);
+      queuePlayerImage(picked.id);
+      return picked.id;
     }
 
     function dealSuddenDeathCards(state) {
@@ -2409,8 +2475,7 @@
 
     function isStatClashFinished(state) {
       if (state.suddenDeath) return state.p1.roundsWon !== state.p2.roundsWon;
-      const doneReg = state.round >= state.totalRounds || state.p1.hand.length === 0 || state.p2.hand.length === 0;
-      return doneReg && state.p1.roundsWon !== state.p2.roundsWon;
+      return state.round >= state.totalRounds && state.p1.roundsWon !== state.p2.roundsWon;
     }
 
     function chooseAiStatDecision(state) {
@@ -2419,7 +2484,7 @@
       const trailing = ai.roundsWon < state.p1.roundsWon;
       const otherKeys = ATTRS.map((a) => a.key).filter((ak) => ak !== k);
 
-      const scored = ai.hand.map((id) => {
+      const evalHand = () => ai.hand.map((id) => {
         const c = PLAYER_MAP.get(id);
         let est = c[k] + (ai.nextMod || 0);
         if (c.ability?.id === "engine" && trailing) est += 4;
@@ -2433,6 +2498,15 @@
         return { id, c, est, futureVal, efficiency };
       }).sort((a, b) => b.est - a.est);
 
+      let scored = evalHand();
+      // AI also gets the same 1-per-round Draw Random Card option when its hand is weak for this stat!
+      const drawCut = state.difficulty === "legend" ? 88 : state.difficulty === "pro" ? 85 : 80;
+      if (!ai.drawnThisRound && scored[0] && scored[0].est < drawCut) {
+        ai.drawnThisRound = true;
+        drawFreshCardFor(state, "p2");
+        scored = evalHand();
+      }
+
       if (state.difficulty === "club") {
         const pool = scored.slice(0, Math.min(3, scored.length));
         return { cardId: pool[Math.floor(Math.random() * pool.length)].id };
@@ -2444,7 +2518,6 @@
 
       // Smart single-use sacrifice when this attribute is weak for AI's hand
       if (scored.length >= 3 && best.est < weakCut && Math.random() < sacProb) {
-        // Legend AI tactically sacrifices a weak Playmaker to recover a spent 92+ superstar!
         if (state.difficulty === "legend" && ai.played.some((pid) => PLAYER_MAP.get(pid).ovr >= 92)) {
           const pmSac = scored.find((s) => s.c.ability?.id === "playmaker" && s.est < 86);
           if (pmSac) return { cardId: pmSac.id };
@@ -2453,7 +2526,6 @@
         return { cardId: dump.id };
       }
 
-      // Among top contenders (within 2 pts of best), pick the specialist that preserves higher future value!
       const contenders = scored.filter((s) => best.est - s.est <= 2);
       contenders.sort((a, b) => b.efficiency - a.efficiency);
       return { cardId: contenders[0].id };
@@ -2589,12 +2661,30 @@
       renderStatClash();
     };
 
+    window.scDrawRandomCard = function () {
+      if (!scGame || scGame.phase !== "pick") return;
+      const side = scGame.viewerSide;
+      const me = scGame[side];
+      if (me.drawnThisRound) return;
+      me.drawnThisRound = true;
+      const drawnId = drawFreshCardFor(scGame, side);
+      scSelectedId = drawnId;
+      scJustDrawnId = drawnId;
+      playSfx("flip");
+      renderStatClash();
+      const rail = document.getElementById("scHandRail");
+      if (rail) rail.scrollLeft = 0;
+      const p = PLAYER_MAP.get(drawnId);
+      if (p) spawnCallout("scTabletop", `DREW ${shortName(p.name).toUpperCase()} (${p[scGame.attr.key]})`, "");
+    };
+
     window.scPresentCard = function () {
       if (!scGame || scGame.phase !== "pick" || !scSelectedId) return;
       const side = scGame.viewerSide;
       if (side === "p1") scGame.p1Pick = scSelectedId;
       else scGame.p2Pick = scSelectedId;
       scSelectedId = null;
+      scJustDrawnId = null;
       playSfx("tap");
 
       if (scGame.playMode === "ai") {
@@ -2621,7 +2711,7 @@
       playSfx("tap");
       if (isStatClashFinished(scGame)) { finishStatClash(); return; }
 
-      const doneReg = scGame.round >= scGame.totalRounds || scGame.p1.hand.length === 0 || scGame.p2.hand.length === 0;
+      const doneReg = scGame.round >= scGame.totalRounds;
       if (doneReg && scGame.p1.roundsWon === scGame.p2.roundsWon) {
         scGame.suddenDeath = true;
       }
@@ -2633,7 +2723,8 @@
       scGame.attr = pickNextAttribute(scGame.attr.key);
       scGame.phase = "pick"; scGame.viewerSide = "p1";
       scGame.p1Pick = null; scGame.p2Pick = null;
-      scGame.lastResult = null; scSelectedId = null;
+      scGame.p1.drawnThisRound = false; scGame.p2.drawnThisRound = false;
+      scGame.lastResult = null; scSelectedId = null; scJustDrawnId = null;
 
       if (scGame.playMode === "local") {
         document.getElementById("passH1").textContent = `PASS TO ${scGame.p1.name.toUpperCase()}`;
@@ -2763,7 +2854,7 @@
         bindCardTilt(mySlot); bindCardTilt(oppSlot);
 
         const isDone = isStatClashFinished(scGame);
-        const goingSD = !isDone && (scGame.round >= scGame.totalRounds || scGame.p1.hand.length === 0 || scGame.p2.hand.length === 0);
+        const goingSD = !isDone && scGame.round >= scGame.totalRounds;
 
         const chipsHtml = res.bonuses.length
           ? `<div class="sc-bonuses-strip">${res.bonuses.map((b) => `<span class="bonus-chip">${escapeHtml(b)}</span>`).join("")}</div>`
@@ -2790,25 +2881,34 @@
         vsCol.innerHTML = `<div class="sc-vs-badge">VS</div>`;
 
         const carryNote = me.nextMod ? `<div class="sc-bonuses-strip"><span class="bonus-chip">ACTIVE MODIFIER: ${me.nextMod > 0 ? "+" : ""}${me.nextMod} THIS ROUND</span></div>` : "";
+        const keepHint = (scJustDrawnId && selP && scSelectedId === scJustDrawnId)
+          ? `<div class="sc-bonuses-strip"><span class="bonus-chip">PLAY DRAWN CARD OR PICK ANOTHER TO KEEP IT</span></div>`
+          : "";
         dock.innerHTML = `
           ${carryNote}
+          ${keepHint}
           <div class="sc-btn-row">
+            <button type="button" class="draw-card-btn" ${me.drawnThisRound ? "disabled" : ""} onclick="scDrawRandomCard()">
+              <span>${me.drawnThisRound ? "DRAWN" : "DRAW CARD"}</span>
+              <span style="font-size:8px; opacity:0.8;">${me.drawnThisRound ? "1/1 USED" : "PLAY OR KEEP"}</span>
+            </button>
             <button type="button" class="btn btn-green" style="flex:1;" ${!selP ? "disabled" : ""} onclick="scPresentCard()">
-              ${selP ? `Play ${shortName(selP.name)} (${selVal})` : "Pick Card Below"}
+              ${selP ? `Play ${shortName(selP.name)} (${selVal})` : "Pick or Draw"}
             </button>
           </div>
         `;
       }
 
-      document.getElementById("scHandTitle").textContent = `${me.hand.length} CARDS LEFT`;
+      document.getElementById("scHandTitle").textContent = `${me.hand.length} IN DECK`;
 
       const doDeal = scNeedsDealAnim;
       scNeedsDealAnim = false;
       document.getElementById("scHandRail").innerHTML = me.hand.map((id, idx) => {
         const picked = scSelectedId === id && scGame.phase === "pick";
+        const isNew = scJustDrawnId === id && scGame.phase === "pick";
         return `
           <button type="button" class="sc-hand-card ${picked ? "picked" : ""} ${doDeal ? "deal-in" : ""}" style="${doDeal ? `--deal-d:${idx * 45}ms;` : ""}" ${scGame.phase !== "pick" ? "disabled" : ""} onclick="scSelectHandCard('${id}')">
-            ${renderFullTcgCardHTML(id, { hotAttr: attr.key, compactHand: true })}
+            ${renderFullTcgCardHTML(id, { hotAttr: attr.key, compactHand: true, isNewDraw: isNew })}
           </button>
         `;
       }).join("");
@@ -3204,7 +3304,7 @@
       const sumEl = document.getElementById("lobbySetupSummary");
       if (sumEl) {
         sumEl.textContent = activeMode === "statclash"
-          ? `${handSizeSetting === "rand" ? "7–10" : handSizeSetting} CARDS · SETUP`
+          ? `${roundsSetting} ROUNDS · SETUP`
           : `FIRST TO 3 · SETUP`;
       }
     }
@@ -3212,8 +3312,17 @@
     window.selectGameMode = function (mode) {
       activeMode = mode;
       document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+      const rRow = document.getElementById("roundsRow");
       const hRow = document.getElementById("handSizeRow");
+      if (rRow) rRow.classList.toggle("hidden", mode !== "statclash");
       if (hRow) hRow.classList.toggle("hidden", mode !== "statclash");
+      syncLobbySummary();
+      playSfx("tap");
+    };
+
+    window.setRounds = function (val) {
+      roundsSetting = Number(val) || 10;
+      document.querySelectorAll("[data-rounds]").forEach((b) => b.classList.toggle("active", Number(b.dataset.rounds) === roundsSetting));
       syncLobbySummary();
       playSfx("tap");
     };
@@ -3257,7 +3366,7 @@
       window.scrollTo(0, 0);
 
       if (activeMode === "statclash") {
-        game = null; scSelectedId = null; scNeedsDealAnim = true;
+        game = null; scSelectedId = null; scJustDrawnId = null; scNeedsDealAnim = true;
         scGame = createStatClash(playMode, p1Name, p2Name);
         [...scGame.p1.hand, ...scGame.p2.hand].forEach(queuePlayerImage);
         transitionView("statClashView");
@@ -3304,7 +3413,7 @@
 
     window.exitToLobby = function () {
       clearTimeout(aiTimer); clearInterval(scSpinTimer);
-      game = null; scGame = null; scSelectedId = null;
+      game = null; scGame = null; scSelectedId = null; scJustDrawnId = null;
       ["exitDialog", "endDialog", "passDialog", "scoutDialog", "benchedDialog", "setupDialog"].forEach((id) => {
         const d = document.getElementById(id); if (d?.open) d.close();
       });

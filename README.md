@@ -8,8 +8,9 @@ A phone-first tactical football trading card game set in a floodlit stadium aren
 
 ## Game Modes
 
-### 1. Stat Clash (Single-Use Tactical TCG · 7–10 Cards)
-- **Equal Random Hands (7–10 Single-Use Cards):** Both players receive the same number of random footballers (`7`, `8`, `9`, `10`, or random `7–10`), each with **6 attributes** (`PAC`, `DRI`, `PAS`, `SHO`, `PHY`, `DEF`) and a live **Active Card Ability**.
+### 1. Stat Clash (Single-Use Tactical TCG · Default 10 Rounds)
+- **Custom Rounds & Equal Random Hands:** Defaults to **10 Rounds** with equal 10-card hands, and lets you choose **5, 7, 10, 12, or 15 rounds** (plus starting hand size `7–10`) in Match Setup.
+- **Draw Random Card (Play or Keep!):** Once per round, tap **Draw Card** to pull a fresh random footballer from the unused 174-player deck — play them immediately if they fit the round's attribute, or select another card from your hand and **keep the drawn card in your deck** for future rounds!
 - **Single-Use Resource Management:** After every clash, **both played cards leave your hand** and cannot be replayed (loser's card is stamped **BENCHED**; winner scores **+1 Point**). No spamming one card — save your heavy hitters for favorable attributes or sacrifice a weak card on tough rounds.
 - **Position Type Wheel (+3):** Just like Pokémon TCG Weakness — `ATT` beats `MID`, `MID` beats `DEF`, and `DEF` beats `ATT` for a `+3` matchup edge.
 - **6 Active TCG Abilities:**
