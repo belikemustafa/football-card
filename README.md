@@ -1,42 +1,41 @@
-# Pitch Clash — Tactical Football Card Game
+# Pitch Clash — Tactical Football Card Duel
 
-A fast, 7-a-side tactical football card duel featuring 100 modern stars and all-time legends. Draft a balanced squad, win Midfield, outsmart your opponent's defender in the Penalty Box, and beat the goalkeeper across a 90-minute match.
+A fast, tactical 7-a-side football card duel featuring 100 modern stars and all-time legends. Scout your rival's full squad, manage 3-pip stamina, trigger high-press counter-attacks, and bury live 1v1 finishes past legendary keepers across a 90-minute match.
 
 **Live App:** [https://football-card.pages.dev](https://football-card.pages.dev)
 
 ---
 
-## Gameplay & Features
+## Gameplay & Tactical Features
 
-- **100-Player Database:** 26 Attackers (`ATT`), 32 Midfielders (`MID`), 28 Defenders (`DEF`), and 14 Goalkeepers (`GK`), with Icon styling for `92+` OVR players and Star styling for the rest.
-- **Balanced 7-a-Side Draft:** Each match deals two balanced 7-card squads (`2 ATT`, `2 MID`, `2 DEF`, `1 GK`) paired closely by OVR rating.
-- **Clear 3-Stat + GK System:** Outfield cards use **DRI** (Dribbling), **SHO** (Shooting), and **DEF** (Defending); goalkeepers use **SAV** (Saving). On any stat tie, Attack wins.
-- **2-Zone Pitch Progression:**
-  - **Zone 1 — Midfield:** Choose **Advance** (`DRI` vs `DEF`, where `MID` cards gain `+4` attacking / `+2` defending) to enter the box, or fire a **Long Shot** straight at the goalkeeper (`15%–45%` goal chance).
-  - **Zone 2 — Penalty Box (Tactical Read):** Attacker chooses **Power Shot** (`SHO`) or **Dribble Past** (`DRI`) with `+4` bonus for `ATT` cards; Defender (`+2` for `DEF`) guesses **Block Shot** or **Slide Tackle**. A correct read grants `+8 DEF`; fooling the defender grants `+8 ATT`. Winning the box duel triggers a 1v1 shot vs the GK (`52%–90%` goal chance) with an animated shot-meter needle.
-- **1-Turn Rest Rotation:** Played outfield cards rest for 1 turn (on a Long Shot, only the attacker's card rests), requiring smart squad rotation across **15 plays** (`6'` per play = `90'`). Tied matches at `90'` enter **Golden Goal** where the next goal wins.
-- **Play vs AI or 2-Player Local:**
-  - **Kick Off vs AI:** Opponent logic prioritizes midfielders in Zone 1, preserves finishers/defenders for Zone 2, weighs attacker stat tendencies when defending the box, and takes situational long shots.
-  - **2-Player Local:** Pass-and-play mode with a privacy screen between turns so selections stay hidden.
-- **Broadcast UI & Synthesized Audio:** Sticky broadcast scorebug, live 1-line commentary ticker, goal celebration overlay, full-time summary (`Shots`, `GK Saves`, `Duels Won`), mute/unmute toggleable Web Audio API sound effects, and `Enter`/`Space` shortcut to advance after a clash.
-- **Instant SVG Kits + Player Cutouts:** Renders custom team-colored SVG kits immediately with optional player portrait cutouts fetched from TheSportsDB when served over HTTP/HTTPS.
+- **100-Player Database with Signature Traits:** 26 Attackers (`ATT`), 32 Midfielders (`MID`), 28 Defenders (`DEF`), and 14 Goalkeepers (`GK`), with **Icon Gold Foil** (`92+` OVR), **Star Cobalt** (`89–91` OVR), and **Pro** styling. Every player carries a signature playstyle trait (`Sniper`, `Blitz`, `Flair`, `Maestro`, `Anchor`, `Cannon`, `Wall`, `Wingback`, `Reflex`, or `Sweeper`) that grants tactical bonuses when their specialty play triggers.
+- **Full Squad Scouting (No Blind Guessing):** Inspect every card in your opponent's 7-card squad from the live top scouting bar—including their ratings, traits, and real-time stamina—so every matchup is a genuine football read.
+- **Manager Tactics & Halftime Adjustments:** Choose a formation style before kickoff and optionally switch at **Half-Time (`45'`)**:
+  - **Tiki-Taka (4-3-3):** `+3` in Midfield attacks and `+2` Momentum on build-up wins.
+  - **Gegenpress (4-2-3-1):** `+3` in Midfield defense and extra Momentum on turnovers.
+  - **Direct Strike (3-4-3):** `+3` on Power Strikes & Long Shots, plus attackers resist fatigue penalties.
+- **3-Pip Stamina & Squad Rotation:** Outfield cards have 3 stamina bars (`Fresh +2`, `Warm 0`, `Tired -4`, `Exhausted 0/3` must rest). Standard plays cost `1⚡`, Overdrive plays cost `2⚡`, and benched cards recover `+1⚡` every turn.
+- **3-Zone Tactical Pitch:**
+  - **Zone 1 — Midfield:** Attack with **Through Ball** (`1⚡`), **Wing Blitz** (`2⚡`, `+4` power & `+3 Overlap` carry-over into the Box), or **Long Shot** (`2⚡`). Defend with **Hold Shape** (`1⚡`), **High Press** (`2⚡`, `+4 DEF` — winning triggers an instant **Counter-Attack** straight to the opponent's Penalty Box!), or **Drop Deep** (`0⚡` — entire squad recovers `+2⚡` stamina and gains a **`+4 Low Block`** wall in the Box).
+  - **Zone 2 — Penalty Box:** Attack with **Skill Dribble** (`DRI`, `+10%` 1v1 shot bonus), **Power Strike** (`SHO`), or **Finesse Combo** (`2⚡`, hybrid `(DRI+SHO)/2 + 3`, immune to counter penalties). Defend with **Contain** (`+2 DEF`, zero guess risk), **Block Shot** (`+5` vs Power / `-3` vs Dribble), or **Slide Tackle** (`+5` vs Dribble / `-3` vs Power).
+  - **Zone 3 — Live Goal-Mouth Showdown:** Beat the defense to enter an animated 1v1 Goal-Mouth duel scaled by `SHO vs GK SAV`. Time the cursor in the **Skill Shot / Reflex Save** gauge (or toggle **Pure Stats** in the top bar for pure tactical resolution).
+- **Momentum, Halftime & Golden Goal:** Winning consecutive duels builds a 3-bar **Momentum** meter (`2 = +2`, `3 = On Fire +4` & `+6%` shot bonus). Matches run 14 plays (`90'`, Halftime at `45'` with `+1⚡` squad recovery) and enter **Golden Goal** if tied at `90'`.
+- **AI Difficulties & 2-Player Local:** Play vs **Club / Pro / Legend AI** (which scouts your squad and stamina) or **2-Player Local** pass-and-play with privacy handoff screens.
 
 ---
 
-## Mobile & Phone Compatibility
+## Visual Polish & Animations
 
-Designed for smooth play on phones (`360px–430px` viewports), tablets, and desktops:
-
-- **Responsive Phone Layouts:** Dedicated breakpoints (`980px`, `780px`, `640px`, `480px`) reflow the 7-card squad into a 2-column grid on narrow phones, pair the attacker/defender cards side by side above the center action controls, and wrap the broadcast scorebug cleanly.
-- **Safe-Area & Touch Support:** Uses `env(safe-area-inset-*)` padding for notched screens and modals, `touch-action: manipulation`, enlarged mobile tap targets (`40px–48px`), and `@media (hover: none)` rules to avoid sticky hover states on touchscreens.
-- **Virtual Keyboard Viewport Stability:** Uses `interactive-widget=overlays-content`, a width-locked `--stable-vh` CSS variable that avoids layout shifts when the software keyboard appears, `16px` input font sizing on mobile/coarse pointers to prevent iOS Safari auto-zoom, and scroll-position restoration on input blur so the screen does not jump when entering a club name.
+- **Collector Foil Cards:** Shield-notched card geometry with holographic foil glint, 3D subtle pointer tilt on desktop, live stamina pips, upgraded collared SVG jerseys, and TheSportsDB player cutouts when served over HTTP/HTTPS.
+- **Choreographed Pitch Motion:** Sliding football radar token, card launch/clash impact animations with shockwave particles and arena shake, animated tug-of-war stat bars, SVG goal net ripple and diving keeper animation, and gold confetti bursts on goals—all respecting `prefers-reduced-motion`.
+- **Accessible Native Dialogs & Mobile Support:** Built with native HTML `<dialog>` modals, responsive breakpoints (`1020px` down to `360px` phones), `env(safe-area-inset-*)` padding, and synthesized Web Audio match SFX.
 
 ---
 
 ## Tech Stack
 
 - **Frontend:** Vanilla HTML5, CSS3, and ES6+ JavaScript in a single self-contained [index.html](index.html)
-- **Audio & Graphics:** Web Audio API (synthesized SFX), inline SVG pitch markings and player kits, Google Fonts (`Barlow Condensed`, `Inter`, `JetBrains Mono`)
+- **Audio & Graphics:** Web Audio API (synthesized SFX), inline SVG pitch, goal mouth, and jersey kits, Google Fonts (`Barlow Condensed`, `Inter`, `JetBrains Mono`)
 - **External API (Optional):** TheSportsDB API for player cutouts (gracefully falls back to SVG kits offline or on `file://`)
 - **Hosting:** Cloudflare Pages ([football-card.pages.dev](https://football-card.pages.dev))
 
