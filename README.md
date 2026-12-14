@@ -1,42 +1,37 @@
-# Pitch Clash — Football Dice Card Game
+# Pitch Clash — Football TCG & Dice Card Game
 
-A fast, phone-first football dice & trading card game inspired by tabletop TCGs (Active Spot, Bench substitutions, prize-point goals) featuring 100 modern stars and all-time legends. Roll 3 tactical dice, lock your best rolls, fire your Active player's signature moves, sub fresh legs from your bench, and beat the keeper in live dice showdowns.
+A phone-first tactical football trading card game featuring **174 modern stars and all-time legends** across two distinct modes: **Stat Clash** (7–10 card attribute battles) and **Dice Match** (3D dice & bench substitutions).
 
 **Live App:** [https://football-card.pages.dev](https://football-card.pages.dev)
 
 ---
 
-## Gameplay & Mechanics
+## Game Modes
 
-- **100-Player TCG Roster:** 26 Attackers (`ATT`), 32 Midfielders (`MID`), 28 Defenders (`DEF`), and 14 Goalkeepers (`GK`), styled in **Icon Gold** (`92+` OVR), **Star Emerald** (`89–91` OVR), and **Pro** tiers with tailored SVG jerseys and optional TheSportsDB player cutouts.
-- **Pokémon TCG-Style Tabletop (5-a-Side):** Each side fields **1 Active Footballer** on the pitch, **3 Bench Players** ready to sub in, and **1 Goalkeeper** guarding the net. First to **3 Goals** wins.
-- **Tactical 3-Dice Pool + Re-Roll:**
-  - Start each turn by rolling **3 physical 3D dice**.
-  - Tap any dice to **LOCK** them, then take **1 free Re-Roll** on the rest—or play immediately.
-  - **Doubles** grant **+2 Crit** power; **Triples** grant **+4**!
-- **Card Moves, Substitutions & Shields:**
-  - **Active Card Moves:** Every card has a **1-Die Quick Move** and a **2-Die Signature Move** tailored to its role:
-    - `ATT`: *Drive / Finish* (advance or shoot in Box) & *Power Strike* (2-die shot from Box or Midfield).
-    - `MID`: *Through Ball* (advance + arm `+2` Assist) & *Playmaker Blitz* (advance/shoot + drain opponent stamina).
-    - `DEF`: *Crunch Tackle* (push ball back + drain stamina) & *Iron Wall* (push ball back + `+3` Defense Shield).
-  - **Bench Substitutions:** Tap any ready Bench card to sub them into the Active Spot (costs your lowest die, or free if your Active player is exhausted). Benched players recover `+1` stamina each turn.
-  - **Bank Shield:** End your turn early to convert any unspent dice into `+1` Defense Shield per die.
-- **3D Dice Showdowns:** Outfield duels and Shots vs the Goalkeeper resolve with live head-to-head dice clashes, lunge animations, and synthesized dice-rattle & stadium Web Audio SFX.
-- **Play vs AI or 2-Player Local:** Challenge **Club / Pro / Legend AI** or play pass-and-play **2P Local** with a handoff screen.
+### 1. Stat Clash (Attribute Showdown)
+- **Equal Random Hands (7–10 Cards):** Both players are dealt the same number of random footballers (`7`, `8`, `9`, `10`, or random `7–10`), each with **6 distinct attributes** (`PAC`, `DRI`, `PAS`, `SHO`, `PHY`, `DEF`) and a unique **TCG Skill** (e.g., *Speedster +3 PAC*, *Sniper +3 SHO*, *Maestro +3 PAS*, *Iron Wall +3 DEF*, or *Clutch Legend* which adds `+2` to all stats and wins ties).
+- **Random Attribute Each Round:** Every round spins and locks onto a different attribute (never repeating back-to-back). Both players pick a card from their swipeable hand to present.
+- **3D Card Flip & Benching:** Both cards reveal head-to-head. The higher attribute wins—the **winner keeps their card in hand** while the **loser's card gets benched** (viewable anytime in the Benched pile).
+- **Most Cards Left Wins:** After all rounds (or if a player runs out of cards), whoever holds the **most cards in hand** wins (level matches go to Sudden Death).
+
+### 2. Dice Match (3D Dice TCG · First to 3 Goals)
+- **Pokémon TCG-Style Tabletop:** Field **1 Active Footballer**, **3 Bench Players**, and **1 Goalkeeper**. First to **3 Goals** wins.
+- **Roll 3 Tactical 3D Dice:** Tap dice to **LOCK** and take **1 free Re-Roll** on the rest. **Doubles** grant `+2 Crit`; **Triples** grant `+4`.
+- **Card Moves, Subs & Shields:** Spend dice on your Active card's **1-Die Quick Move** or **2-Die Signature Move**, tap any Bench card to **Sub In** (uses lowest die), or bank unspent dice as Defense Shields. Beat the Goalkeeper in live dice showdowns to score.
 
 ---
 
-## Phone-First Design
+## Roster & Features
 
-- Built as a **single-screen portrait tabletop** (zero scrolling required during matches) with thumb-friendly Bench cards, Active Moves, and 3D Dice Tray.
-- Cleanly centers as an arcade tabletop on tablets and desktops.
-- Zero external JS dependencies; single self-contained [index.html](index.html) hosted on Cloudflare Pages ([football-card.pages.dev](https://football-card.pages.dev)).
+- **174 Footballers:** 54 Attackers, 56 Midfielders, 44 Defenders, and 20 Goalkeepers spanning all-time legends (Pelé, Maradona, Cruyff, Puskás, Eusébio, George Best, van Basten, Matthäus, Gullit, Maldini, Baresi, Yashin, Buffon, Schmeichel, Kahn…) and modern stars (Mbappé, Haaland, Yamal, Bellingham, Rodri, Vinícius Jr., Saliba, Isak, Kvaratskhelia, Gyökeres…).
+- **Play vs AI or 2-Player Local:** Challenge **Club / Pro / Legend AI** or play pass-and-play **2P Local** with a handoff screen.
+- **Phone-First Craft:** Built as a single-screen portrait tabletop (cleanly centered on desktop), metallic Icon Gold / Star Emerald / Pro card tiers, 3D card flips & dice tumbles, synthesized Web Audio SFX, and zero external JS dependencies in a single self-contained [index.html](index.html).
 
 ---
 
 ## Run Locally
 
-Open `index.html` directly, or run a local server for TheSportsDB player cutouts:
+Open `index.html` directly, or start a local server for TheSportsDB player cutouts:
 
 ```bash
 python -m http.server 8000
