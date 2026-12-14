@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Pitch Clash — Tactical Football Card Game</title>
   <meta name="description" content="Fast, intuitive 7-a-side tactical football card game featuring 100 modern stars and all-time legends. Play vs AI or Local 2-Player." />
 
@@ -668,7 +669,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .zone-step.current {
@@ -1879,15 +1880,61 @@
 html {
   overflow-x: clip;
   overscroll-behavior-y: none;
+  scroll-padding-top: 72px;
 }
 body {
   overflow-x: clip;
   overflow-y: visible;
   overscroll-behavior-y: auto;
 }
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  background: var(--accent-gold, #e8b931);
+  color: #0a1014;
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: max(0.75rem, env(safe-area-inset-top, 0px));
+}
+
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-gold, #e8b931);
+  outline-offset: 2px;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .fc-card:hover,
+  .btn:hover {
+    transform: none;
+  }
+}
+
+.btn:active:not(:disabled),
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>
 </head>
 <body>
+  <a href="#lobbyView" class="skip-link">Skip to match arena</a>
 
   <!-- ===================================================================== -->
   <!-- TOP NAVIGATION & BROADCAST SCOREBOARD                                 -->
@@ -2206,6 +2253,22 @@ body {
   </div>
 
   <script>
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    document.addEventListener("error", (e) => {
+      const img = e.target;
+      if (img && img.tagName === "IMG" && img.dataset.fadeOnError === "1") {
+        img.style.opacity = "0";
+      }
+    }, true);
+
     /* =========================================================================
        1. 100-PLAYER DATABASE (26 ATT, 32 MID, 28 DEF, 14 GK)
           Outfield -> 3 clear stats: DRI (Dribble/Play), SHO (Shoot), DEF (Defend)
@@ -2366,7 +2429,14 @@ body {
           const data = await res.json();
           const list = Array.isArray(data?.player) ? data.player : [];
           const match = list.find((item) => (item.strSport || "").toLowerCase().includes("soccer")) || list[0];
-          const url = match?.strCutout || match?.strRender || match?.strThumb || null;
+          const rawUrl = match?.strCutout || match?.strRender || match?.strThumb || null;
+          let url = null;
+          if (rawUrl) {
+            try {
+              const parsed = new URL(rawUrl);
+              if (parsed.protocol === "https:") url = parsed.href;
+            } catch (_) {}
+          }
           if (url) {
             await new Promise((resolve, reject) => {
               const img = new Image();
@@ -3125,9 +3195,10 @@ body {
 
           <div class="fc-portrait">
             <div class="svg-fallback" style="opacity:${cached ? "0.14" : "1"}">${getKitSVG(p)}</div>
-            <img data-player-img="${p.id}" src="${cached || ""}" alt="${p.name}"
+            <img data-player-img="${p.id}" src="${cached ? String(cached).replace(/"/g, '&quot;') : ""}" alt="${String(p.name).replace(/"/g, '&quot;')}"
+              referrerpolicy="no-referrer"
               style="opacity:${cached ? "1" : "0"}"
-              onerror="this.style.opacity='0'" />
+              data-fade-on-error="1" />
           </div>
 
           ${resting ? `<div class="rest-overlay"><span class="rest-tag">Resting</span></div>` : ""}
@@ -3313,7 +3384,7 @@ body {
         } else if (game.attPick) {
           attSlot.innerHTML = `<div class="card-placeholder locked"><div class="ph-icon">🔒</div><div>Attacker Locked</div></div>`;
         } else {
-          attSlot.innerHTML = `<div class="card-placeholder"><div class="ph-icon">⚽</div><div>${iAmAtt ? "Pick a player below" : `${attOwner} choosing…`}</div></div>`;
+          attSlot.innerHTML = `<div class="card-placeholder"><div class="ph-icon">⚽</div><div>${iAmAtt ? "Pick a player below" : `${escapeHtml(attOwner)} choosing…`}</div></div>`;
         }
 
         // Defender slot preview
@@ -3326,7 +3397,7 @@ body {
         } else if (game.defPick) {
           defSlot.innerHTML = `<div class="card-placeholder locked"><div class="ph-icon">🔒</div><div>Defender Locked</div></div>`;
         } else {
-          defSlot.innerHTML = `<div class="card-placeholder"><div class="ph-icon">🛡️</div><div>${!iAmAtt ? "Pick a player below" : `${defOwner} choosing…`}</div></div>`;
+          defSlot.innerHTML = `<div class="card-placeholder"><div class="ph-icon">🛡️</div><div>${!iAmAtt ? "Pick a player below" : `${escapeHtml(defOwner)} choosing…`}</div></div>`;
         }
 
         // Center prompts & action buttons
