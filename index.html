@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>PITCH CLASH — Football TCG &amp; Dice Card Game</title>
-  <meta name="description" content="Phone-first tactical football card game with 170+ stars & legends. Play Stat Clash (7-10 card attribute battles) or Dice Match (3D dice & bench subs)." />
+  <title>PITCH CLASH — Football Collectible Card Game</title>
+  <meta name="description" content="Immersive football TCG with 174 stars & legends. Play Stat Clash (7-10 card attribute duels with TCG abilities, type advantage & boost tokens) or Dice Match (3D tactical dice & bench subs)." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,36 +13,37 @@
 
   <style>
     :root {
-      --bg-app: #090e0b;
-      --bg-table: #0e1611;
-      --bg-card-dark: #151f19;
-      --bg-elevated: #1c2921;
-      --line: rgba(244, 241, 234, 0.10);
-      --line-mid: rgba(244, 241, 234, 0.18);
-      --line-hi: rgba(244, 241, 234, 0.34);
+      --bg-void: #050807;
+      --bg-stadium: #0a120d;
+      --bg-mat-a: #15562e;
+      --bg-mat-b: #104624;
+      --bg-mat-edge: #072212;
+      --bg-slate: #111915;
+      --bg-slate-hi: #1a261f;
 
-      --turf-hi: #185c32;
-      --turf-lo: #0d3a1f;
-      --ink: #f5f2eb;
-      --ink-muted: #9da89f;
-      --ink-dim: #667268;
+      --ink: #f7f4ec;
+      --ink-soft: #b2bdb4;
+      --ink-dim: #707d73;
+      --line: rgba(247, 244, 236, 0.11);
+      --line-mid: rgba(247, 244, 236, 0.21);
 
-      --gold: #deb44c;
-      --gold-hi: #f4d57c;
-      --gold-lo: #8d681b;
-      --gold-tint: rgba(222, 180, 76, 0.16);
+      --gold: #dfb348;
+      --gold-hi: #fae092;
+      --gold-lo: #7f5a12;
+      --gold-glow: rgba(223, 179, 72, 0.32);
 
-      --green: #2cc469;
-      --green-tint: rgba(44, 196, 105, 0.16);
-      --red: #df4343;
-      --red-tint: rgba(223, 67, 67, 0.16);
+      --emerald: #2ed16e;
+      --emerald-lo: #126b36;
+      --crimson: #e04242;
+      --crimson-lo: #7a1818;
+      --cobalt: #3da0e8;
 
       --font-display: 'Bebas Neue', Impact, system-ui, sans-serif;
       --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-      --spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --spring: cubic-bezier(0.34, 1.46, 0.64, 1);
     }
 
     *, *::before, *::after {
@@ -57,10 +58,11 @@
       padding: 0;
       min-height: 100vh;
       min-height: 100dvh;
-      background-color: var(--bg-app);
-      background-image:
-        radial-gradient(ellipse 90% 45% at 50% 0%, rgba(24, 92, 50, 0.32), transparent 72%),
-        linear-gradient(180deg, #0c130f 0%, #070a08 100%);
+      background:
+        radial-gradient(ellipse 60% 34% at 15% -5%, rgba(250, 224, 146, 0.14), transparent 65%),
+        radial-gradient(ellipse 60% 34% at 85% -5%, rgba(250, 224, 146, 0.14), transparent 65%),
+        radial-gradient(ellipse 100% 55% at 50% 20%, rgba(21, 86, 46, 0.36), transparent 75%),
+        linear-gradient(180deg, #0b140e 0%, #050807 100%);
       color: var(--ink);
       font-family: var(--font-sans);
       line-height: 1.35;
@@ -74,48 +76,41 @@
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    button:disabled { opacity: 0.34; cursor: not-allowed; transform: none !important; filter: none !important; }
+    :is(button, input, [tabindex]):focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: none;
-      background: none;
-      color: inherit;
-    }
-    button:disabled {
-      opacity: 0.34;
-      cursor: not-allowed;
-      transform: none !important;
-      filter: none !important;
-    }
-    :is(button, input, [tabindex]):focus-visible {
-      outline: 2px solid var(--gold);
-      outline-offset: 2px;
-    }
-
-    svg.ic {
-      width: 15px;
-      height: 15px;
-      flex-shrink: 0;
-      display: inline-block;
-      vertical-align: middle;
-    }
-
-    /* FX Layer */
-    #fxLayer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 90;
-      overflow: hidden;
-    }
-    .fx-p { position: absolute; border-radius: 50%; will-change: transform, opacity; }
-    .fx-c { position: absolute; border-radius: 1px; will-change: transform, opacity; }
+    svg.ic { width: 15px; height: 15px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
 
     /* =========================================================================
-       SHARED CONTROLS
+       ATMOSPHERIC STADIUM FX LAYER & FLOATING CALLOUTS
+    ========================================================================= */
+    #fxLayer { position: fixed; inset: 0; pointer-events: none; z-index: 95; overflow: hidden; }
+    .fx-p { position: absolute; border-radius: 50%; will-change: transform, opacity; }
+    .fx-c { position: absolute; border-radius: 1px; will-change: transform, opacity; }
+    .fx-callout {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 6px 14px;
+      border-radius: 6px;
+      background: rgba(8, 12, 9, 0.94);
+      border: 1.5px solid var(--gold-hi);
+      color: var(--gold-hi);
+      font-family: var(--font-display);
+      font-size: 24px;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+      will-change: transform, opacity;
+    }
+    .fx-callout.good { border-color: var(--emerald); color: #8ff4b6; }
+    .fx-callout.bad  { border-color: var(--crimson); color: #ff9c9c; }
+
+    /* =========================================================================
+       SHARED PREMIUM BUTTONS
     ========================================================================= */
     .btn {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -123,44 +118,52 @@
       padding: 12px 18px;
       border-radius: 10px;
       font-family: var(--font-display);
-      font-size: 21px;
-      letter-spacing: 0.06em;
+      font-size: 22px;
+      letter-spacing: 0.07em;
       line-height: 1;
       text-transform: uppercase;
-      transition: transform 130ms var(--ease-out), filter 130ms ease, background-color 140ms ease;
+      transition: transform 130ms var(--ease-out), filter 130ms ease, box-shadow 160ms ease;
+      overflow: hidden;
     }
+    .btn:active:not(:disabled) { transform: scale(0.96); }
     @media (hover: hover) and (pointer: fine) {
-      .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+      .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.07); }
     }
-    .btn:active:not(:disabled) { transform: scale(0.97); }
     .btn-gold {
-      background: linear-gradient(180deg, var(--gold-hi) 0%, var(--gold) 100%);
-      color: #0b0e0c;
-      box-shadow: 0 8px 22px rgba(222, 180, 76, 0.25);
-    }
-    .btn-dark {
-      background: var(--bg-elevated);
-      color: var(--ink);
-      border: 1px solid var(--line-mid);
+      background: linear-gradient(180deg, #fce59f 0%, #dfb348 52%, #b88823 100%);
+      color: #140f05;
+      border: 1px solid rgba(255, 246, 212, 0.65);
+      box-shadow: 0 8px 24px rgba(223, 179, 72, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.65);
     }
     .btn-green {
-      background: linear-gradient(180deg, #3ee07e 0%, var(--green) 100%);
-      color: #06180d;
-      box-shadow: 0 8px 20px rgba(44, 196, 105, 0.26);
+      background: linear-gradient(180deg, #4ce888 0%, #24b45c 55%, #16803e 100%);
+      color: #05180c;
+      border: 1px solid rgba(163, 255, 198, 0.5);
+      box-shadow: 0 8px 22px rgba(46, 209, 110, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
-    .btn-red { background: var(--red); color: #fff; }
+    .btn-dark {
+      background: linear-gradient(180deg, #223127 0%, #141e18 100%);
+      color: var(--ink);
+      border: 1px solid var(--line-mid);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .btn-red {
+      background: linear-gradient(180deg, #ee5b5b 0%, #c92d2d 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 180, 180, 0.4);
+    }
 
     .icon-pill {
-      height: 32px;
+      height: 31px;
       padding: 0 9px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.05);
+      border-radius: 7px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
       border: 1px solid var(--line-mid);
-      color: var(--ink-muted);
+      color: var(--ink-soft);
       font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       display: inline-flex;
       align-items: center;
@@ -168,224 +171,12 @@
       transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
     }
     .icon-pill:active { transform: scale(0.95); }
-    .icon-pill.danger { color: #f08a8a; border-color: rgba(223, 67, 67, 0.35); }
+    .icon-pill.danger { color: #ff9a9a; border-color: rgba(224, 66, 66, 0.42); }
 
     /* =========================================================================
-       VIEW 1: PHONE-FIRST LOBBY WITH DUAL GAME MODES
+       FLOODLIT STADIUM TABLETOP FRAME (USED BY LOBBY & BOTH GAME MODES!)
     ========================================================================= */
-    .lobby-shell {
-      max-width: 490px;
-      margin: 0 auto;
-      min-height: 100dvh;
-      padding: max(16px, env(safe-area-inset-top)) 15px max(22px, env(safe-area-inset-bottom));
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .lobby-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .brand-lockup {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-    .brand-shield {
-      width: 30px;
-      height: 32px;
-      background: linear-gradient(160deg, var(--gold-hi) 0%, var(--gold-lo) 100%);
-      clip-path: polygon(0 5px, 5px 0, calc(100% - 5px) 0, 100% 5px, 100% 72%, 50% 100%, 0 72%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #0b0e0c;
-    }
-    .brand-name {
-      font-family: var(--font-display);
-      font-size: 26px;
-      letter-spacing: 0.07em;
-      line-height: 1;
-    }
-
-    .lobby-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 12px;
-    }
-
-    .lobby-tag {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-
-    .lobby-h1 {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: clamp(44px, 11.5vw, 58px);
-      font-weight: 400;
-      line-height: 0.9;
-      letter-spacing: 0.03em;
-    }
-    .lobby-h1 span { color: var(--gold-hi); }
-
-    .lobby-fan {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 6px 0 2px;
-      width: 100%;
-    }
-    .fan-slot.l { transform: rotate(-9deg) translateX(20px) translateY(8px); }
-    .fan-slot.c { z-index: 3; transform: translateY(-4px) scale(1.05); }
-    .fan-slot.r { transform: rotate(9deg) translateX(-20px) translateY(8px); }
-
-    .lobby-panel {
-      width: 100%;
-      background: var(--bg-table);
-      border: 1px solid var(--line-mid);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.48);
-    }
-
-    /* Mode Selector Cards */
-    .mode-switcher {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .mode-card {
-      text-align: left;
-      padding: 10px 11px;
-      border-radius: 11px;
-      background: #0a100c;
-      border: 1.5px solid var(--line-mid);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      transition: border-color 150ms ease, background-color 150ms ease, transform 130ms var(--ease-out);
-    }
-    .mode-card:active { transform: scale(0.98); }
-    .mode-card.active {
-      background: #142219;
-      border-color: var(--gold);
-      box-shadow: inset 0 0 0 1px rgba(222, 180, 76, 0.3);
-    }
-    .mode-card-title {
-      font-family: var(--font-display);
-      font-size: 20px;
-      letter-spacing: 0.05em;
-      line-height: 1;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .mode-pill-new {
-      font-family: var(--font-mono);
-      font-size: 8px;
-      font-weight: 800;
-      padding: 2px 5px;
-      border-radius: 4px;
-      background: var(--gold);
-      color: #090c0a;
-    }
-    .mode-card-sub {
-      font-size: 10.5px;
-      color: var(--ink-muted);
-      line-height: 1.25;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 9px;
-    }
-
-    .lbl {
-      display: block;
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--ink-dim);
-      margin-bottom: 5px;
-      text-align: left;
-    }
-
-    .club-input {
-      width: 100%;
-      height: 38px;
-      padding: 0 11px;
-      border-radius: 9px;
-      background: #0a100c;
-      border: 1px solid var(--line-mid);
-      color: var(--ink);
-      font-family: var(--font-sans);
-      font-size: 14px;
-      font-weight: 700;
-      outline: none;
-    }
-    .club-input:focus { border-color: var(--gold); }
-
-    .seg {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      height: 38px;
-      padding: 3px;
-      border-radius: 9px;
-      background: #0a100c;
-      border: 1px solid var(--line-mid);
-    }
-    .seg.seg-5 { grid-template-columns: 1.35fr repeat(4, 1fr); }
-    .seg button {
-      border-radius: 6px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--ink-dim);
-      transition: background-color 140ms ease, color 140ms ease;
-    }
-    .seg button.active {
-      background: var(--ink);
-      color: #090d0a;
-    }
-
-    .lobby-btns {
-      display: grid;
-      grid-template-columns: 1.35fr 0.65fr;
-      gap: 9px;
-    }
-
-    .lobby-hint-strip {
-      padding-top: 7px;
-      border-top: 1px solid var(--line);
-      font-size: 11px;
-      color: var(--ink-muted);
-      line-height: 1.35;
-    }
-    .lobby-hint-strip strong { color: var(--gold-hi); }
-
-    /* =========================================================================
-       SHARED PHONE-FIRST TABLETOP SHELL (BOTH MODES!)
-    ========================================================================= */
-    .tabletop-outer {
+    .stage-outer {
       width: 100%;
       min-height: 100dvh;
       display: flex;
@@ -394,238 +185,825 @@
       padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
     }
 
-    .tabletop {
+    .stadium-frame {
       width: 100%;
       max-width: 500px;
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      background:
-        radial-gradient(ellipse 95% 48% at 50% 44%, rgba(24, 92, 50, 0.42) 0%, rgba(13, 58, 31, 0.24) 48%, rgba(9, 14, 11, 0.97) 82%),
-        var(--bg-app);
       position: relative;
       overflow: hidden;
+      background:
+        /* Dual volumetric stadium floodlights from top corners */
+        conic-gradient(from 130deg at 8% -4%, rgba(250, 224, 146, 0.13) 0deg, transparent 34deg, transparent 360deg),
+        conic-gradient(from 196deg at 92% -4%, rgba(250, 224, 146, 0.13) 0deg, transparent 34deg, transparent 360deg),
+        /* Mown grass stadium turf bands */
+        repeating-linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.024) 0px,
+          rgba(255, 255, 255, 0.024) 44px,
+          rgba(0, 0, 0, 0.06) 44px,
+          rgba(0, 0, 0, 0.06) 88px
+        ),
+        radial-gradient(ellipse 96% 52% at 50% 42%, var(--bg-mat-a) 0%, var(--bg-mat-b) 42%, var(--bg-mat-edge) 74%, #060c08 100%);
     }
 
     @media (min-width: 540px) {
-      .tabletop-outer { padding: 14px 16px; align-items: center; }
-      .tabletop {
+      .stage-outer { padding: 14px 16px; align-items: center; }
+      .stadium-frame {
         min-height: 0;
-        border-radius: 22px;
-        border: 1px solid var(--line-mid);
-        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.68);
+        border-radius: 24px;
+        border: 2px solid rgba(223, 179, 72, 0.28);
+        box-shadow:
+          0 0 0 1px rgba(0, 0, 0, 0.9),
+          0 32px 84px rgba(0, 0, 0, 0.78),
+          inset 0 0 40px rgba(0, 0, 0, 0.55);
       }
     }
 
-    .table-pitch-svg {
+    /* Subtle Pitch Chalk Overlay + Micro-Grain */
+    .stadium-chalk {
       position: absolute;
-      inset: 46px 0 0 0;
+      inset: 44px 0 0 0;
       width: 100%;
-      height: calc(100% - 46px);
+      height: calc(100% - 44px);
       pointer-events: none;
-      opacity: 0.15;
+      opacity: 0.22;
       z-index: 0;
     }
 
-    .tabletop > *:not(.table-pitch-svg) { position: relative; z-index: 2; }
-    .tabletop.shake { animation: tblShake 320ms var(--ease-out); }
+    .stadium-frame > *:not(.stadium-chalk) { position: relative; z-index: 2; }
+    .stadium-frame.shake { animation: tblShake 320ms var(--ease-out); }
     @keyframes tblShake {
       0%, 100% { transform: translate3d(0, 0, 0); }
-      25% { transform: translate3d(-5px, 2px, 0); }
-      55% { transform: translate3d(5px, -2px, 0); }
-      80% { transform: translate3d(-2px, 1px, 0); }
+      22% { transform: translate3d(-6px, 2px, 0); }
+      52% { transform: translate3d(6px, -2px, 0); }
+      78% { transform: translate3d(-3px, 1px, 0); }
     }
 
-    /* TOP HUD */
+    /* =========================================================================
+       VIEW 1: MATCHDAY STADIUM LOBBY
+    ========================================================================= */
+    .lobby-body {
+      flex: 1;
+      padding: 14px 15px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lobby-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .crest-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .crest-badge {
+      width: 34px;
+      height: 36px;
+      background: linear-gradient(155deg, #fff1c0 0%, #dfb348 48%, #7f5a12 100%);
+      clip-path: polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% 72%, 50% 100%, 0 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #140f05;
+      filter: drop-shadow(0 4px 10px rgba(223, 179, 72, 0.35));
+    }
+    .crest-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      letter-spacing: 0.08em;
+      line-height: 0.9;
+    }
+    .crest-sub {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--gold-hi);
+      text-transform: uppercase;
+    }
+
+    .lobby-hero-copy {
+      text-align: center;
+      margin-top: 2px;
+    }
+    .lobby-h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(42px, 11vw, 54px);
+      font-weight: 400;
+      line-height: 0.88;
+      letter-spacing: 0.04em;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.7);
+    }
+    .lobby-h1 span { color: var(--gold-hi); }
+
+    .lobby-fan {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 0 4px;
+      perspective: 900px;
+    }
+    .fan-slot.l { transform: rotate(-10deg) translateX(22px) translateY(10px); }
+    .fan-slot.c { z-index: 3; transform: translateY(-4px) scale(1.06); }
+    .fan-slot.r { transform: rotate(10deg) translateX(-22px) translateY(10px); }
+
+    .lobby-tray {
+      background: linear-gradient(180deg, rgba(11, 18, 13, 0.92) 0%, rgba(7, 11, 8, 0.96) 100%);
+      border: 1px solid rgba(223, 179, 72, 0.32);
+      border-radius: 16px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .lbl {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      margin-bottom: 5px;
+      text-align: left;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .mode-btn {
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1.5px solid var(--line-mid);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 150ms ease, background-color 150ms ease, transform 120ms ease;
+    }
+    .mode-btn:active { transform: scale(0.97); }
+    .mode-btn.active {
+      background: linear-gradient(160deg, rgba(223, 179, 72, 0.18) 0%, rgba(16, 36, 23, 0.85) 100%);
+      border-color: var(--gold-hi);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+    .mode-btn-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-display);
+      font-size: 20px;
+      letter-spacing: 0.05em;
+      line-height: 1;
+    }
+    .mode-tag {
+      font-family: var(--font-mono);
+      font-size: 7.5px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: var(--gold-hi);
+      color: #140f05;
+    }
+    .mode-btn-desc { font-size: 10.5px; color: var(--ink-soft); line-height: 1.25; }
+
+    .form-2col { display: grid; grid-template-columns: 1.15fr 1fr; gap: 8px; }
+    .club-input {
+      width: 100%; height: 37px; padding: 0 10px; border-radius: 8px;
+      background: #080d0a; border: 1px solid var(--line-mid); color: var(--ink);
+      font-family: var(--font-sans); font-size: 13.5px; font-weight: 700; outline: none;
+    }
+    .club-input:focus { border-color: var(--gold-hi); }
+
+    .seg {
+      display: grid; grid-template-columns: repeat(3, 1fr); height: 37px;
+      padding: 3px; border-radius: 8px; background: #080d0a; border: 1px solid var(--line-mid);
+    }
+    .seg.seg-5 { grid-template-columns: 1.35fr repeat(4, 1fr); }
+    .seg button {
+      border-radius: 5px; font-family: var(--font-mono); font-size: 9.5px;
+      font-weight: 800; text-transform: uppercase; color: var(--ink-dim);
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .seg button.active { background: var(--gold-hi); color: #140f05; }
+
+    .lobby-cta { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px; }
+
+    .wheel-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 7px;
+      border-top: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink-soft);
+    }
+    .wheel-strip strong { color: var(--gold-hi); }
+
+    /* =========================================================================
+       ULTRA-DETAILED COLLECTIBLE TRADING CARDS (ORNATE FOIL & LAYERED ART!)
+    ========================================================================= */
+    .tcg-card {
+      position: relative;
+      border-radius: 13px;
+      padding: 2.5px;
+      background: linear-gradient(150deg, #98a69d 0%, #313b35 45%, #19201c 75%, #84928a 100%);
+      box-shadow:
+        0 14px 26px rgba(0, 0, 0, 0.62),
+        0 2px 4px rgba(0, 0, 0, 0.5);
+      transition: transform 200ms var(--spring), box-shadow 200ms ease, opacity 160ms ease;
+      user-select: none;
+    }
+    /* ICON 92+: Brushed Metallic Trophy Gold Bezel */
+    .tcg-card.tier-icon {
+      background: linear-gradient(145deg, #fff8d6 0%, #e7be55 32%, #8b6012 64%, #fae194 88%, #b3811e 100%);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.65), 0 0 14px rgba(223, 179, 72, 0.22);
+    }
+    /* STAR 89-91: Jewel Emerald & Engraved Brass Bezel */
+    .tcg-card.tier-star {
+      background: linear-gradient(145deg, #f0d37e 0%, #2a8a52 38%, #0e3820 72%, #d8ac48 100%);
+    }
+
+    .tcg-inner {
+      border-radius: 10.5px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.14), transparent 56%),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 8px),
+        linear-gradient(175deg, #27302c 0%, #141a17 55%, #0b0f0d 100%);
+      color: var(--ink);
+    }
+    .tcg-card.tier-icon .tcg-inner {
+      background:
+        radial-gradient(circle at 50% 22%, rgba(255, 254, 244, 0.85), transparent 54%),
+        repeating-conic-gradient(from 0deg at 50% 34%, rgba(166, 118, 22, 0.07) 0deg 12deg, transparent 12deg 24deg),
+        linear-gradient(172deg, #f8ecc7 0%, #e3c271 52%, #b9892f 100%);
+      color: #1a1408;
+    }
+    .tcg-card.tier-star .tcg-inner {
+      background:
+        radial-gradient(circle at 50% 22%, rgba(72, 232, 136, 0.22), transparent 52%),
+        repeating-conic-gradient(from 0deg at 50% 34%, rgba(250, 224, 146, 0.05) 0deg 14deg, transparent 14deg 28deg),
+        linear-gradient(172deg, #1a472e 0%, #0e281a 56%, #08170f 100%);
+    }
+
+    /* Inner Engraved Foil Hairline Border */
+    .tcg-inner::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      pointer-events: none;
+      z-index: 6;
+    }
+    .tcg-card.tier-icon .tcg-inner::before { border-color: rgba(110, 74, 12, 0.34); }
+
+    /* Holographic Diagonal Sheen */
+    .tcg-holo {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 7;
+      background: linear-gradient(
+        118deg,
+        transparent 24%,
+        rgba(255, 255, 255, 0.24) 45%,
+        rgba(250, 224, 146, 0.2) 52%,
+        transparent 72%
+      );
+      opacity: 0.32;
+      mix-blend-mode: overlay;
+    }
+
+    /* Portrait TCG Card (Lobby, Arena Showdown, Hand) */
+    .tcg-card.portrait-size { width: 136px; }
+    .tcg-card.portrait-size .tcg-inner { padding: 6px 6px 7px; text-align: center; }
+
+    .p-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 1px 2px 0;
+      position: relative;
+      z-index: 4;
+    }
+    .p-ovr-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 0.88;
+    }
+    .p-ovr { font-family: var(--font-display); font-size: 27px; letter-spacing: 0.02em; }
+    .p-pos-pill {
+      margin-top: 2px;
+      padding: 1.5px 4.5px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 7.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #fff;
+    }
+    .p-pos-pill.ATT { background: #c72c2c; }
+    .p-pos-pill.MID { background: #1e78bd; }
+    .p-pos-pill.DEF { background: #1b8c47; }
+    .p-pos-pill.GK  { background: #b5841d; color: #120d04; }
+
+    .p-meta-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+    .p-nat-tag {
+      font-family: var(--font-mono);
+      font-size: 7.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 1.5px 4px;
+      border-radius: 3px;
+      background: rgba(0, 0, 0, 0.28);
+    }
+    .tcg-card.tier-icon .p-nat-tag { background: rgba(26, 20, 8, 0.14); }
+    .p-stars {
+      display: flex;
+      gap: 1px;
+      color: var(--gold-hi);
+      font-size: 8px;
+      line-height: 1;
+    }
+    .tcg-card.tier-icon .p-stars { color: #7c510a; }
+
+    /* Framed Art Window (Like Pokémon TCG Artwork Box!) */
+    .p-art-box {
+      position: relative;
+      height: 70px;
+      margin: -6px 1px 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      z-index: 2;
+    }
+    .p-art-box .svg-fb { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; transition: opacity 240ms ease; }
+    .p-art-box img {
+      position: relative; z-index: 3; height: 100%; width: auto; max-width: 100%;
+      object-fit: contain; object-position: bottom;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
+      transition: opacity 240ms ease;
+    }
+
+    /* Engraved Nameplate Ribbon */
+    .p-nameplate {
+      position: relative;
+      z-index: 4;
+      margin: 2px -6px 0;
+      padding: 3.5px 7px 2.5px;
+      background: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.34) 18%, rgba(0, 0, 0, 0.34) 82%, transparent 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .tcg-card.tier-icon .p-nameplate {
+      background: linear-gradient(90deg, transparent 0%, rgba(26, 20, 8, 0.14) 16%, rgba(26, 20, 8, 0.14) 84%, transparent 100%);
+      border-color: rgba(26, 20, 8, 0.2);
+    }
+    .p-name {
+      font-family: var(--font-display);
+      font-size: 15.5px;
+      letter-spacing: 0.04em;
+      line-height: 0.96;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Pokémon-TCG Style Active Ability Strip */
+    .p-ability-box {
+      margin: 4px 2px 0;
+      padding: 2.5px 5px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+      position: relative;
+      z-index: 4;
+    }
+    .tcg-card.tier-icon .p-ability-box {
+      background: rgba(26, 20, 8, 0.12);
+      border-color: rgba(26, 20, 8, 0.22);
+    }
+    .p-ab-title {
+      font-family: var(--font-mono);
+      font-size: 7.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold-hi);
+      line-height: 1.1;
+    }
+    .tcg-card.tier-icon .p-ab-title { color: #5e3804; }
+    .p-ab-effect {
+      font-size: 8.5px;
+      opacity: 0.85;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 6-Attribute Engraved Stat Matrix */
+    .attr6-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(128, 128, 128, 0.26);
+      font-family: var(--font-mono);
+      position: relative;
+      z-index: 4;
+    }
+    .a6 {
+      border-radius: 4px;
+      padding: 2px 1px;
+      line-height: 1.02;
+      background: rgba(0, 0, 0, 0.18);
+    }
+    .tcg-card.tier-icon .a6 { background: rgba(26, 20, 8, 0.08); }
+    .a6 .al { display: block; font-size: 6.8px; font-weight: 700; opacity: 0.65; }
+    .a6 .av { display: block; font-size: 11px; font-weight: 800; }
+    .a6.hot {
+      background: #0a0f0c !important;
+      color: var(--gold-hi) !important;
+      box-shadow: 0 0 0 1.2px var(--gold-hi), 0 0 8px rgba(223, 179, 72, 0.45);
+    }
+    .a6.hot .al { opacity: 0.95; color: var(--gold); }
+
+    /* =========================================================================
+       SHARED TOP HUD BAR
+    ========================================================================= */
     .hud-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
       padding: 7px 10px;
-      background: rgba(8, 12, 10, 0.92);
-      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(6, 10, 7, 0.96) 0%, rgba(10, 16, 12, 0.88) 100%);
+      border-bottom: 1px solid rgba(223, 179, 72, 0.24);
     }
-
-    .score-cluster { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .score-cluster { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .goal-pips { display: flex; gap: 4px; align-items: center; }
     .gpip {
       width: 11px; height: 11px; border-radius: 50%;
-      border: 1.5px solid var(--line-hi); background: transparent;
+      border: 1.5px solid var(--line-mid); background: rgba(0,0,0,0.4);
       transition: background-color 240ms ease, transform 240ms var(--spring);
     }
-    .gpip.p1.scored { background: var(--green); border-color: var(--green); transform: scale(1.15); box-shadow: 0 0 8px rgba(44, 196, 105, 0.7); }
-    .gpip.p2.scored { background: var(--red); border-color: var(--red); transform: scale(1.15); box-shadow: 0 0 8px rgba(223, 67, 67, 0.7); }
+    .gpip.p1.scored { background: var(--emerald); border-color: #9bfbc0; transform: scale(1.18); box-shadow: 0 0 10px rgba(46, 209, 110, 0.8); }
+    .gpip.p2.scored { background: var(--crimson); border-color: #ff9c9c; transform: scale(1.18); box-shadow: 0 0 10px rgba(224, 66, 66, 0.8); }
 
     .score-box {
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: var(--ink);
-      color: #090c0a;
-      font-family: var(--font-display);
-      font-size: 21px;
-      line-height: 1;
-      letter-spacing: 0.04em;
-      display: flex;
-      align-items: center;
-      gap: 5px;
+      padding: 3px 9px; border-radius: 6px; background: var(--ink); color: #090d0a;
+      font-family: var(--font-display); font-size: 21px; line-height: 1; letter-spacing: 0.04em;
+      display: flex; align-items: center; gap: 5px;
     }
     .score-box .sep { opacity: 0.35; font-size: 15px; }
 
     .turn-chip {
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      padding: 3px 7px;
-      border-radius: 5px;
-      background: var(--green-tint);
-      color: #82ebaa;
-      border: 1px solid rgba(44, 196, 105, 0.35);
+      font-family: var(--font-mono); font-size: 9px; font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase; padding: 3px 7px; border-radius: 5px;
+      background: rgba(46, 209, 110, 0.16); color: #8ff4b6; border: 1px solid rgba(46, 209, 110, 0.4);
       white-space: nowrap;
     }
-    .turn-chip.opp { background: var(--red-tint); color: #f49a9a; border-color: rgba(223, 67, 67, 0.35); }
-    .turn-chip.gold { background: var(--gold-tint); color: var(--gold-hi); border-color: rgba(222, 180, 76, 0.45); }
-
+    .turn-chip.opp  { background: rgba(224, 66, 66, 0.16); color: #ff9d9d; border-color: rgba(224, 66, 66, 0.4); }
+    .turn-chip.gold { background: rgba(223, 179, 72, 0.18); color: var(--gold-hi); border-color: rgba(223, 179, 72, 0.48); }
     .hud-actions { display: flex; align-items: center; gap: 5px; }
 
     /* =========================================================================
-       COLLECTIBLE TCG CARD SYSTEM (SHARED ACROSS BOTH MODES!)
+       MODE 1: STAT CLASH (TACTICAL ATTRIBUTE TCG WITH BOOST & MATCHUP WHEEL!)
     ========================================================================= */
-    .tcg-card {
-      position: relative;
-      border-radius: 13px;
-      padding: 2px;
-      background: linear-gradient(155deg, #6b766f 0%, #2a312d 55%, #556058 100%);
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.52);
-      transition: transform 200ms var(--spring), box-shadow 200ms ease, opacity 160ms ease;
-      user-select: none;
+    .sc-opp-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 11px 3px;
     }
-    .tcg-card.tier-icon {
-      background: linear-gradient(155deg, #fff1c2 0%, #d1a13d 48%, #7d5913 78%, #f3d783 100%);
-    }
-    .tcg-card.tier-star {
-      background: linear-gradient(155deg, #e7c97a 0%, #2d7a4f 48%, #123622 80%, #d1a647 100%);
-    }
-    .tcg-inner {
-      border-radius: 11px;
-      background: linear-gradient(168deg, #252c28 0%, #141816 60%, #0d100e 100%);
-      color: var(--ink);
-      overflow: hidden;
-      position: relative;
-    }
-    .tcg-card.tier-icon .tcg-inner {
-      background:
-        radial-gradient(circle at 75% 20%, rgba(255, 252, 236, 0.72), transparent 55%),
-        linear-gradient(168deg, #f5e5bb 0%, #dec074 52%, #bd913a 100%);
-      color: #18130a;
-    }
-    .tcg-card.tier-star .tcg-inner {
-      background:
-        radial-gradient(circle at 75% 20%, rgba(222, 180, 76, 0.22), transparent 52%),
-        linear-gradient(168deg, #173a27 0%, #0d2217 58%, #09150f 100%);
-    }
-
-    /* Vertical Portrait TCG Card (Lobby, Scout & Stat Clash Showdown!) */
-    .tcg-card.portrait-size { width: 126px; }
-    .tcg-card.portrait-size .tcg-inner { padding: 6px 6px 7px; text-align: center; }
-    .p-top { display: flex; justify-content: space-between; align-items: flex-start; line-height: 1; }
-    .p-ovr { font-family: var(--font-display); font-size: 25px; line-height: 0.85; }
-    .p-pos { font-family: var(--font-mono); font-size: 8px; font-weight: 800; opacity: 0.78; }
-    .p-art { position: relative; height: 68px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
-    .p-art .svg-fb { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-    .p-art img { position: relative; z-index: 2; height: 100%; object-fit: contain; object-position: bottom; }
-    .p-name { font-family: var(--font-display); font-size: 16px; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; line-height: 1; }
-    .p-skill {
-      display: inline-block;
-      margin-top: 3px;
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: rgba(0, 0, 0, 0.26);
-      font-family: var(--font-mono);
-      font-size: 7.5px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    .tcg-card.tier-icon .p-skill { background: rgba(24, 19, 10, 0.14); }
-
-    /* 6-Attribute Compact Grid inside TCG Card */
-    .attr6-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 2px;
-      margin-top: 5px;
-      padding-top: 4px;
-      border-top: 1px solid rgba(128, 128, 128, 0.25);
-      font-family: var(--font-mono);
-    }
-    .a6 {
-      border-radius: 4px;
-      padding: 2px 1px;
-      line-height: 1.05;
-      transition: background-color 180ms ease;
-    }
-    .a6 .al { display: block; font-size: 7px; font-weight: 700; opacity: 0.65; }
-    .a6 .av { display: block; font-size: 11px; font-weight: 800; }
-    .a6.hot {
-      background: #0b0e0c;
-      color: var(--gold-hi);
-      box-shadow: 0 0 0 1px var(--gold);
-    }
-    .a6.hot .al { opacity: 0.9; color: var(--gold); }
-
-    /* =========================================================================
-       MODE 1: DICE MATCH STYLES
-    ========================================================================= */
-    .opp-zone { padding: 8px 10px 4px; display: flex; flex-direction: column; gap: 7px; }
-    .opp-bench-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .opp-label {
       font-family: var(--font-mono); font-size: 9.5px; font-weight: 800;
-      letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 82px;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 78px;
     }
+    .sc-card-backs { display: flex; align-items: center; padding-left: 6px; }
+    .sc-mini-back {
+      width: 22px; height: 32px; border-radius: 4px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(223, 179, 72, 0.42), transparent 64%),
+        linear-gradient(155deg, #2b3f31 0%, #101913 100%);
+      border: 1.5px solid rgba(223, 179, 72, 0.65);
+      margin-left: -6px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sc-mini-back::after { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--gold-hi); opacity: 0.75; }
+
+    .bench-pill-btn {
+      font-family: var(--font-mono); font-size: 9px; font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase; padding: 4px 8px; border-radius: 6px;
+      background: rgba(12, 18, 14, 0.85); border: 1px solid rgba(224, 66, 66, 0.42);
+      color: #ff9d9d; white-space: nowrap;
+    }
+
+    /* Attribute Roulette Banner + Weakness Wheel */
+    .sc-attr-banner {
+      margin: 4px 11px 0;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(11, 18, 13, 0.94) 0%, rgba(7, 12, 9, 0.94) 100%);
+      border: 1.5px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52), 0 0 18px rgba(223, 179, 72, 0.16);
+    }
+    .sc-attr-kicker {
+      font-family: var(--font-mono); font-size: 8.5px; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim);
+    }
+    .sc-attr-name {
+      font-family: var(--font-display); font-size: 28px; letter-spacing: 0.08em;
+      line-height: 0.92; color: var(--gold-hi);
+    }
+    .sc-attr-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+    .sc-attr-code {
+      padding: 3px 10px; border-radius: 6px; background: var(--gold-hi); color: #140f05;
+      font-family: var(--font-mono); font-size: 13px; font-weight: 800; letter-spacing: 0.08em;
+    }
+    .sc-wheel-mini {
+      font-family: var(--font-mono); font-size: 8px; font-weight: 700; color: var(--ink-soft);
+      letter-spacing: 0.05em;
+    }
+    .sc-attr-banner.spinning .sc-attr-name { opacity: 0.5; }
+
+    /* Center Arena Showdown */
+    .sc-arena {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+    }
+
+    .sc-duel-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+    }
+    .sc-slot { display: flex; flex-direction: column; align-items: center; gap: 6px; perspective: 850px; }
+    .sc-slot-lbl {
+      font-family: var(--font-mono); font-size: 8.5px; font-weight: 800;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft);
+      margin-bottom: 2px;
+    }
+
+    .sc-empty-slot {
+      width: 136px; height: 214px; border-radius: 13px;
+      border: 1.5px dashed rgba(247, 244, 236, 0.28);
+      background: rgba(6, 18, 11, 0.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 12px; gap: 6px;
+      font-family: var(--font-mono); font-size: 9.5px; font-weight: 800;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim);
+    }
+
+    .sc-card-back-lg {
+      width: 136px; height: 214px; border-radius: 13px;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(250, 224, 146, 0.28), transparent 58%),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 9px),
+        linear-gradient(160deg, #1d3225 0%, #0c1610 100%);
+      border: 2px solid var(--gold);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 0, 0, 0.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; color: var(--gold-hi);
+      font-family: var(--font-display); font-size: 20px; letter-spacing: 0.1em;
+    }
+
+    .sc-flip-in { animation: cardFlip3D 520ms var(--ease-out) both; }
+    @keyframes cardFlip3D {
+      0% { transform: rotateY(180deg) scale(0.9); opacity: 0.25; }
+      55% { transform: rotateY(-10deg) scale(1.04); opacity: 1; }
+      100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+    }
+    .sc-slam-in { animation: cardSlam 340ms var(--spring) both; }
+    @keyframes cardSlam {
+      0% { transform: translateY(36px) scale(0.92); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .sc-card-win {
+      box-shadow: 0 0 0 2.5px var(--emerald), 0 0 26px rgba(46, 209, 110, 0.5), 0 16px 26px rgba(0, 0, 0, 0.65) !important;
+      transform: scale(1.04);
+    }
+    .sc-card-benched {
+      transform: scale(0.92) rotate(3.5deg);
+    }
+    .sc-card-benched .tcg-inner > :not(.benched-stamp) {
+      opacity: 0.44;
+      filter: grayscale(0.78);
+    }
+
+    /* Dramatic BENCHED Stamp Overlay (Stays Vivid Crimson Over Greyed Card!) */
+    .benched-stamp {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) rotate(-14deg);
+      z-index: 12;
+      padding: 4px 11px;
+      border-radius: 5px;
+      background: rgba(26, 6, 8, 0.95);
+      border: 2.2px solid #f04848;
+      color: #ff7e7e;
+      font-family: var(--font-display);
+      font-size: 24px;
+      letter-spacing: 0.12em;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.8), 0 0 14px rgba(240, 72, 72, 0.35);
+      pointer-events: none;
+    }
+
+    .sc-vs-col { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 66px; text-align: center; }
+    .sc-vs-badge {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(180deg, #1a261f 0%, #0b110d 100%);
+      border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 20px; color: var(--gold-hi);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
+    .sc-score-cmp { font-family: var(--font-display); font-size: 26px; line-height: 1; letter-spacing: 0.04em; }
+    .sc-verdict {
+      font-family: var(--font-mono); font-size: 8.5px; font-weight: 800; letter-spacing: 0.08em;
+      text-transform: uppercase; padding: 3px 6px; border-radius: 5px;
+    }
+    .sc-verdict.win  { background: rgba(46, 209, 110, 0.18); color: #8ff4b6; border: 1px solid rgba(46, 209, 110, 0.4); }
+    .sc-verdict.lose { background: rgba(224, 66, 66, 0.18); color: #ff9d9d; border: 1px solid rgba(224, 66, 66, 0.4); }
+    .sc-verdict.draw { background: rgba(223, 179, 72, 0.18); color: var(--gold-hi); border: 1px solid rgba(223, 179, 72, 0.4); }
+
+    /* Stat Clash Controls (Present + Tactical Boost Token!) */
+    .sc-action-dock {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .sc-btn-row {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      gap: 7px;
+      align-items: stretch;
+    }
+    .boost-toggle {
+      flex: 0 0 auto;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: rgba(11, 18, 13, 0.9);
+      border: 1.5px solid rgba(223, 179, 72, 0.5);
+      color: var(--gold-hi);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      transition: background-color 140ms ease, transform 120ms ease, box-shadow 150ms ease;
+    }
+    .boost-toggle:active:not(:disabled) { transform: scale(0.95); }
+    .boost-toggle.armed {
+      background: linear-gradient(180deg, #fce59f 0%, #dfb348 100%);
+      color: #140f05;
+      border-color: #fff5d1;
+      box-shadow: 0 0 18px rgba(223, 179, 72, 0.55);
+    }
+
+    .sc-bonuses-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+    }
+    .bonus-chip {
+      font-family: var(--font-mono); font-size: 8.5px; font-weight: 800; letter-spacing: 0.05em;
+      padding: 2px 7px; border-radius: 4px;
+      background: rgba(8, 14, 10, 0.88); border: 1px solid rgba(223, 179, 72, 0.45);
+      color: var(--gold-hi);
+    }
+    .sc-result-note { font-size: 11.5px; color: var(--ink-soft); text-align: center; }
+
+    /* Stat Clash Swipeable Hand */
+    .sc-hand-section {
+      padding: 6px 0 11px;
+      background: linear-gradient(180deg, rgba(8, 15, 10, 0.35) 0%, rgba(6, 10, 7, 0.96) 24%);
+      border-top: 1px solid rgba(223, 179, 72, 0.22);
+    }
+    .sc-hand-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 11px 6px; font-family: var(--font-mono); font-size: 9px;
+      font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft);
+    }
+    .sc-hand-rail {
+      display: flex; gap: 8px; overflow-x: auto; padding: 18px 11px 8px;
+      scroll-snap-type: x proximity;
+      scrollbar-width: thin; scrollbar-color: rgba(223, 179, 72, 0.35) transparent;
+    }
+    .sc-hand-card {
+      flex: 0 0 114px; scroll-snap-align: center; border: none; padding: 0; background: none;
+      text-align: center; transition: transform 180ms var(--spring);
+    }
+    .sc-hand-card .tcg-card { width: 114px; }
+    .sc-hand-card .p-art-box { height: 56px; }
+    .sc-hand-card .p-ovr { font-size: 22px; }
+    .sc-hand-card .p-name { font-size: 14.5px; }
+    .sc-hand-card .a6 .av { font-size: 10px; }
+    .sc-hand-card.picked { transform: translateY(-10px) scale(1.03); z-index: 6; }
+    .sc-hand-card.picked .tcg-card { box-shadow: 0 0 0 2.5px var(--emerald), 0 16px 26px rgba(0, 0, 0, 0.72); }
+    @media (hover: hover) and (pointer: fine) {
+      .sc-hand-card:hover:not(.picked):not(:disabled) { transform: translateY(-7px); }
+    }
+
+    .sc-hot-pill {
+      margin: 4px 0 1px; padding: 2.5px 7px; border-radius: 5px;
+      background: #090e0b; border: 1px solid var(--gold); color: var(--gold-hi);
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 4px; position: relative; z-index: 4;
+    }
+
+    /* =========================================================================
+       MODE 2: DICE MATCH STYLES
+    ========================================================================= */
+    .opp-zone { padding: 8px 10px 4px; display: flex; flex-direction: column; gap: 6px; }
+    .opp-bench-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .opp-minis { display: flex; gap: 5px; align-items: center; overflow-x: auto; scrollbar-width: none; }
     .opp-minis::-webkit-scrollbar { display: none; }
     .opp-mini {
       display: inline-flex; align-items: center; gap: 4px; padding: 4px 7px; border-radius: 7px;
-      background: rgba(16, 24, 19, 0.9); border: 1px solid var(--line-mid);
+      background: rgba(11, 18, 13, 0.92); border: 1px solid var(--line-mid);
       font-family: var(--font-mono); font-size: 9.5px; color: var(--ink); flex-shrink: 0;
     }
-    .opp-mini.gk { border-color: rgba(222, 180, 76, 0.5); }
+    .opp-mini.gk { border-color: rgba(223, 179, 72, 0.55); }
     .opp-mini.ko { opacity: 0.4; }
-    .opp-mini .pos { font-weight: 800; font-size: 8.5px; color: var(--gold); }
+    .opp-mini .pos { font-weight: 800; font-size: 8.5px; color: var(--gold-hi); }
     .opp-mini .nm { font-family: var(--font-sans); font-weight: 700; font-size: 10.5px; }
 
-    .active-card-row { display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .active-card-row { display: flex; justify-content: center; align-items: center; }
     .tcg-card.active-wide { width: 100%; }
     .tcg-card.active-wide .tcg-inner {
-      display: grid; grid-template-columns: 74px 1fr auto;
-      align-items: center; gap: 10px; padding: 7px 10px 7px 8px;
+      display: grid; grid-template-columns: 74px 1fr auto; align-items: center;
+      gap: 10px; padding: 7px 10px 7px 8px;
     }
     .act-portrait {
       position: relative; width: 74px; height: 74px; border-radius: 9px;
-      background: rgba(0, 0, 0, 0.16); display: flex; align-items: flex-end;
+      background: rgba(0, 0, 0, 0.22); display: flex; align-items: flex-end;
       justify-content: center; overflow: hidden; flex-shrink: 0;
     }
-    .act-portrait .svg-fb { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transition: opacity 240ms ease; }
+    .act-portrait .svg-fb { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; transition: opacity 240ms ease; }
     .act-portrait img { position: relative; z-index: 2; height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: bottom; transition: opacity 240ms ease; }
-    .act-info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .act-info { min-width: 0; display: flex; flex-direction: column; gap: 3px; position: relative; z-index: 4; }
     .act-top-line { display: flex; align-items: center; gap: 6px; }
-    .act-ovr { font-family: var(--font-display); font-size: 24px; line-height: 0.88; }
-    .act-pos { font-family: var(--font-mono); font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px; background: rgba(0, 0, 0, 0.25); letter-spacing: 0.06em; }
-    .tcg-card.tier-icon .act-pos { background: rgba(24, 19, 10, 0.14); }
+    .act-ovr { font-family: var(--font-display); font-size: 25px; line-height: 0.88; }
     .act-name { font-family: var(--font-display); font-size: 21px; letter-spacing: 0.04em; line-height: 0.95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .act-sub { display: flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; opacity: 0.8; }
+    .act-sub { display: flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 9px; font-weight: 700; opacity: 0.82; }
     .hp-pips { display: inline-flex; gap: 3px; align-items: center; }
     .hp-pip { width: 12px; height: 5px; border-radius: 2px; background: currentColor; opacity: 0.18; }
     .hp-pip.on { background: #1fa854; opacity: 1; }
     .hp-pip.low { background: #d63c3c; opacity: 1; }
-    .act-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-    .stat-pill { font-family: var(--font-mono); font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.28); white-space: nowrap; }
-    .tcg-card.tier-icon .stat-pill { background: rgba(24, 19, 10, 0.14); }
-    .shield-pill { font-family: var(--font-mono); font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: var(--gold); color: #0b0e0c; }
+    .act-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; position: relative; z-index: 4; }
+    .stat-pill { font-family: var(--font-mono); font-size: 10.5px; font-weight: 800; padding: 3px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.3); white-space: nowrap; }
+    .tcg-card.tier-icon .stat-pill { background: rgba(26, 20, 8, 0.14); }
+    .shield-pill { font-family: var(--font-mono); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: var(--gold-hi); color: #140f05; }
 
     .lunge-up { animation: lungeUp 380ms var(--spring); }
     .lunge-down { animation: lungeDown 380ms var(--spring); }
@@ -634,443 +1012,115 @@
 
     .center-arena { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 9px; padding: 6px 10px; }
     .ball-track {
-      display: grid; grid-template-columns: repeat(3, 1fr); align-items: center;
-      position: relative; background: rgba(7, 16, 11, 0.72); border: 1px solid var(--line-mid);
+      display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; position: relative;
+      background: rgba(7, 16, 11, 0.78); border: 1px solid rgba(223, 179, 72, 0.28);
       border-radius: 10px; padding: 5px 8px 13px; margin-bottom: 4px;
     }
     .bzone { text-align: center; font-family: var(--font-mono); font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); padding: 3px 2px; border-radius: 6px; }
-    .bzone.here { color: var(--gold-hi); background: rgba(222, 180, 76, 0.16); }
-    .bzone.danger-here { color: #f49a9a; background: rgba(223, 67, 67, 0.18); }
-    .track-ball { position: absolute; bottom: -9px; width: 20px; height: 20px; transform: translateX(-50%); transition: left 480ms var(--spring); pointer-events: none; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85)); z-index: 3; }
+    .bzone.here { color: var(--gold-hi); background: rgba(223, 179, 72, 0.18); }
+    .bzone.danger-here { color: #ff9c9c; background: rgba(224, 66, 66, 0.18); }
+    .track-ball { position: absolute; bottom: -9px; width: 20px; height: 20px; transform: translateX(-50%); transition: left 480ms var(--spring); pointer-events: none; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.85)); z-index: 3; }
 
     .dice-tray {
-      background: rgba(8, 14, 10, 0.82); border: 1px solid var(--line-mid);
-      border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column;
-      align-items: center; gap: 9px; min-height: 118px; justify-content: center;
+      background: linear-gradient(180deg, rgba(9, 15, 11, 0.88) 0%, rgba(6, 10, 8, 0.92) 100%);
+      border: 1px solid rgba(223, 179, 72, 0.26); border-radius: 14px; padding: 10px 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 118px; justify-content: center;
+      box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.55);
     }
-    .tray-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--ink-muted); }
-    .combo-badge { padding: 2px 7px; border-radius: 5px; background: var(--gold); color: #090c0a; font-weight: 800; letter-spacing: 0.06em; }
+    .tray-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; color: var(--ink-soft); }
+    .combo-badge { padding: 2px 7px; border-radius: 5px; background: var(--gold-hi); color: #140f05; font-weight: 800; letter-spacing: 0.06em; }
     .dice-row { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 60px; margin-bottom: 5px; }
     .die-wrap { position: relative; width: 56px; height: 56px; perspective: 260px; cursor: pointer; border: none; padding: 0; background: none; transition: transform 160ms var(--spring), opacity 180ms ease; }
     .die-wrap:active:not(:disabled) { transform: scale(0.92); }
-    .die-wrap.spent { opacity: 0.24; transform: scale(0.84); cursor: default; }
-    .die-wrap.locked .die-face { border-color: var(--gold-hi); box-shadow: 0 0 0 2px var(--gold), 0 8px 18px rgba(0, 0, 0, 0.55); }
-    .die-lock-tag { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #090c0a; font-family: var(--font-mono); font-size: 8px; font-weight: 800; padding: 1px 5px; border-radius: 4px; letter-spacing: 0.06em; z-index: 4; }
-    .die-face { width: 56px; height: 56px; border-radius: 13px; background: linear-gradient(145deg, #fbf9f4 0%, #e7e1d3 65%, #cfc7b5 100%); border: 2px solid #ffffff; box-shadow: inset 0 -4px 6px rgba(0,0,0,0.16), inset 0 2px 3px rgba(255,255,255,0.9), 0 8px 16px rgba(0,0,0,0.5); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 8px; gap: 3px; transform-style: preserve-3d; }
-    .die-wrap.is-opp .die-face { background: linear-gradient(145deg, #2b2020 0%, #191212 100%); border-color: rgba(223, 67, 67, 0.7); }
-    .die-wrap.is-opp .pip { background: #f4f1ea; }
+    .die-wrap.spent { opacity: 0.22; transform: scale(0.84); cursor: default; }
+    .die-wrap.locked .die-face { border-color: var(--gold-hi); box-shadow: 0 0 0 2px var(--gold), 0 8px 18px rgba(0,0,0,0.55); }
+    .die-lock-tag { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); background: var(--gold-hi); color: #140f05; font-family: var(--font-mono); font-size: 8px; font-weight: 800; padding: 1px 5px; border-radius: 4px; letter-spacing: 0.06em; z-index: 4; }
+    .die-face { width: 56px; height: 56px; border-radius: 13px; background: linear-gradient(145deg, #fffdf9 0%, #eae3d2 62%, #cdc3ac 100%); border: 2px solid #ffffff; box-shadow: inset 0 -4px 7px rgba(0,0,0,0.2), inset 0 2px 3px rgba(255,255,255,0.95), 0 10px 18px rgba(0,0,0,0.55); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 8px; gap: 3px; transform-style: preserve-3d; }
+    .die-face.val-6 { background: linear-gradient(145deg, #fff9e3 0%, #f3d783 65%, #c79a35 100%); border-color: #fff6d2; }
+    .die-wrap.is-opp .die-face { background: linear-gradient(145deg, #2d1f1f 0%, #171010 100%); border-color: rgba(224, 66, 66, 0.75); }
+    .die-wrap.is-opp .pip { background: #f7f4ec; }
     .die-wrap.rolling .die-face { animation: diceTumble 460ms cubic-bezier(0.2, 0.85, 0.35, 1.15); }
     @keyframes diceTumble {
-      0% { transform: translateY(-18px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1.12); }
+      0% { transform: translateY(-18px) rotateX(0) rotateY(0) rotateZ(0) scale(1.12); }
       45% { transform: translateY(4px) rotateX(220deg) rotateY(190deg) rotateZ(90deg) scale(0.96); }
       78% { transform: translateY(-5px) rotateX(340deg) rotateY(350deg) rotateZ(175deg) scale(1.04); }
       100% { transform: translateY(0) rotateX(360deg) rotateY(360deg) rotateZ(180deg) scale(1); }
     }
     .pip { width: 9px; height: 9px; border-radius: 50%; background: #141915; align-self: center; justify-self: center; box-shadow: inset 0 1px 2px rgba(0,0,0,0.65); }
-    .die-face.val-6 .pip { background: #b92b2b; }
+    .die-face.val-6 .pip { background: #8c1a1a; }
 
     .tray-controls { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
-    .tray-btn { padding: 7px 14px; border-radius: 8px; font-family: var(--font-mono); font-size: 11px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; background: var(--bg-elevated); border: 1px solid var(--line-mid); color: var(--ink); transition: transform 120ms ease; }
+    .tray-btn { padding: 7px 14px; border-radius: 8px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; background: var(--bg-slate-hi); border: 1px solid var(--line-mid); color: var(--ink); transition: transform 120ms ease; }
     .tray-btn:active:not(:disabled) { transform: scale(0.95); }
-    .tray-btn.gold { background: var(--gold); color: #090c0a; border-color: var(--gold-hi); }
+    .tray-btn.gold { background: linear-gradient(180deg, #fce59f 0%, #dfb348 100%); color: #140f05; border-color: #fff3c7; }
 
     .clash-banner { width: 100%; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; animation: popIn 240ms var(--spring); }
     @keyframes popIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
-    .clash-title { font-family: var(--font-display); font-size: 28px; letter-spacing: 0.06em; line-height: 0.95; }
-    .clash-title.win { color: var(--green); }
+    .clash-title { font-family: var(--font-display); font-size: 30px; letter-spacing: 0.06em; line-height: 0.95; }
+    .clash-title.win { color: var(--emerald); }
     .clash-title.goal { color: var(--gold-hi); }
-    .clash-title.lose { color: #f08888; }
-    .clash-math { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); display: flex; align-items: center; gap: 8px; }
+    .clash-title.lose { color: #ff9191; }
+    .clash-math { font-family: var(--font-mono); font-size: 11px; color: var(--ink-soft); display: flex; align-items: center; gap: 8px; }
     .clash-math strong { font-size: 14px; color: var(--ink); }
 
     .my-zone { padding: 4px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
     .moves-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    .move-tile { text-align: left; padding: 9px 10px; border-radius: 11px; background: rgba(17, 25, 20, 0.96); border: 1.5px solid var(--line-mid); display: flex; flex-direction: column; gap: 3px; transition: transform 130ms var(--ease-out), border-color 140ms ease; }
-    .move-tile.special { border-color: rgba(222, 180, 76, 0.55); }
-    .move-tile.can-shoot { border-color: var(--green); background: rgba(22, 46, 31, 0.96); }
+    .move-tile { text-align: left; padding: 9px 10px; border-radius: 11px; background: rgba(13, 21, 16, 0.95); border: 1.5px solid var(--line-mid); display: flex; flex-direction: column; gap: 3px; transition: transform 130ms var(--ease-out), border-color 140ms ease; }
+    .move-tile.special { border-color: rgba(223, 179, 72, 0.58); }
+    .move-tile.can-shoot { border-color: var(--emerald); background: rgba(20, 46, 30, 0.96); box-shadow: 0 0 16px rgba(46, 209, 110, 0.22); }
     .move-tile:active:not(:disabled) { transform: scale(0.97); }
     .mt-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
     .mt-name { font-family: var(--font-display); font-size: 19px; letter-spacing: 0.04em; line-height: 1; color: var(--ink); }
     .dice-cost { display: inline-flex; gap: 3px; align-items: center; }
-    .dcube { width: 11px; height: 11px; border-radius: 3px; background: var(--gold-hi); border: 1px solid #090c0a; display: inline-block; }
-    .mt-desc { font-size: 11px; color: var(--ink-muted); line-height: 1.25; }
+    .dcube { width: 11px; height: 11px; border-radius: 3px; background: var(--gold-hi); border: 1px solid #140f05; display: inline-block; }
+    .mt-desc { font-size: 10.5px; color: var(--ink-soft); line-height: 1.25; }
     .mt-pwr { font-family: var(--font-mono); font-size: 10px; font-weight: 800; color: var(--gold-hi); margin-top: 1px; }
 
-    .bench-head { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); padding: 0 2px; }
+    .bench-head { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 9px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); padding: 0 2px; }
     .bench-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
-    .bench-card { position: relative; border-radius: 10px; padding: 6px 5px; background: var(--bg-card-dark); border: 1.5px solid var(--line-mid); display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; transition: transform 140ms var(--spring), border-color 140ms ease, opacity 150ms ease; }
-    .bench-card.tier-icon { border-color: rgba(222, 180, 76, 0.72); background: linear-gradient(170deg, #342913 0%, #171b16 100%); }
-    .bench-card.tier-star { border-color: rgba(44, 196, 105, 0.45); background: linear-gradient(170deg, #163020 0%, #111914 100%); }
+    .bench-card { position: relative; border-radius: 10px; padding: 6px 5px; background: var(--bg-slate); border: 1.5px solid var(--line-mid); display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; transition: transform 140ms var(--spring), border-color 140ms ease, opacity 150ms ease; }
+    .bench-card.tier-icon { border-color: rgba(223, 179, 72, 0.78); background: linear-gradient(170deg, #3c2e12 0%, #171c16 100%); }
+    .bench-card.tier-star { border-color: rgba(46, 209, 110, 0.48); background: linear-gradient(170deg, #163322 0%, #101914 100%); }
     .bench-card.sub-ready { cursor: pointer; }
     .bench-card.sub-ready:active { transform: scale(0.95); }
-    .bench-card.gk-slot { border-style: dashed; border-color: rgba(222, 180, 76, 0.45); }
+    .bench-card.gk-slot { border-style: dashed; border-color: rgba(223, 179, 72, 0.5); }
     .bench-card.ko { opacity: 0.4; cursor: not-allowed; }
-    .bc-top { width: 100%; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 9px; font-weight: 800; padding: 0 2px; }
-    .bc-pos { color: var(--gold); }
+    .bc-top { width: 100%; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 8.5px; font-weight: 800; padding: 0 2px; }
+    .bc-pos { color: var(--gold-hi); }
     .bc-art { position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .bc-art img { position: relative; z-index: 2; height: 100%; object-fit: contain; }
     .bc-art .svg-fb { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
     .bc-name { font-family: var(--font-display); font-size: 14px; letter-spacing: 0.03em; line-height: 1; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .bc-stat { font-family: var(--font-mono); font-size: 8.5px; font-weight: 700; color: var(--ink-muted); }
+    .bc-stat { font-family: var(--font-mono); font-size: 8px; font-weight: 700; color: var(--ink-soft); }
 
     /* =========================================================================
-       MODE 2: STAT CLASH (POKÉMON TCG ATTRIBUTE SHOWDOWN!)
+       GOAL BANNER & NATIVE <dialog> MODALS
     ========================================================================= */
-    .sc-opp-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px 4px;
-    }
-    .sc-card-backs {
-      display: flex;
-      align-items: center;
-      padding-left: 6px;
-    }
-    .sc-mini-back {
-      width: 24px;
-      height: 34px;
-      border-radius: 5px;
-      background:
-        radial-gradient(circle at 50% 50%, rgba(222, 180, 76, 0.35), transparent 62%),
-        linear-gradient(155deg, #27362c 0%, #101813 100%);
-      border: 1.5px solid rgba(222, 180, 76, 0.55);
-      margin-left: -7px;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .sc-mini-back::after {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      border: 1.5px solid var(--gold);
-      opacity: 0.7;
-    }
-
-    .bench-count-btn {
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: rgba(223, 67, 67, 0.14);
-      border: 1px solid rgba(223, 67, 67, 0.35);
-      color: #f3a1a1;
-      white-space: nowrap;
-    }
-
-    /* Animated Attribute Spotlight Banner */
-    .sc-attr-banner {
-      margin: 4px 12px 0;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: rgba(8, 14, 10, 0.88);
-      border: 1.5px solid var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 18px rgba(222, 180, 76, 0.14);
-    }
-    .sc-attr-kicker {
-      font-family: var(--font-mono);
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ink-dim);
-    }
-    .sc-attr-name {
-      font-family: var(--font-display);
-      font-size: 28px;
-      letter-spacing: 0.08em;
-      line-height: 0.92;
-      color: var(--gold-hi);
-    }
-    .sc-attr-code {
-      padding: 5px 11px;
-      border-radius: 8px;
-      background: var(--gold);
-      color: #090c0a;
-      font-family: var(--font-mono);
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-    }
-    .sc-attr-banner.spinning .sc-attr-name { opacity: 0.65; }
-
-    /* Stat Clash Center Arena (Card vs Card + 3D Flip!) */
-    .sc-arena {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-    }
-
-    .sc-duel-row {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .sc-slot {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      perspective: 800px;
-    }
-
-    .sc-slot-lbl {
-      font-family: var(--font-mono);
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-    }
-
-    .sc-empty-slot {
-      width: 126px;
-      height: 196px;
-      border-radius: 13px;
-      border: 1.5px dashed rgba(244, 241, 234, 0.25);
-      background: rgba(7, 16, 11, 0.44);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 12px;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ink-dim);
-    }
-
-    .sc-card-back-lg {
-      width: 126px;
-      height: 196px;
-      border-radius: 13px;
-      background:
-        radial-gradient(circle at 50% 45%, rgba(222, 180, 76, 0.28), transparent 62%),
-        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 10px),
-        linear-gradient(160deg, #1d2d23 0%, #0d1510 100%);
-      border: 2px solid var(--gold);
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      color: var(--gold-hi);
-      font-family: var(--font-display);
-      font-size: 18px;
-      letter-spacing: 0.1em;
-    }
-
-    .sc-flip-in {
-      animation: cardFlip3D 520ms var(--ease-out) both;
-    }
-    @keyframes cardFlip3D {
-      0% { transform: rotateY(180deg) scale(0.92); opacity: 0.3; }
-      55% { transform: rotateY(-10deg) scale(1.04); opacity: 1; }
-      100% { transform: rotateY(0deg) scale(1); opacity: 1; }
-    }
-
-    .sc-card-win {
-      box-shadow: 0 0 0 2px var(--green), 0 0 24px rgba(44, 196, 105, 0.45), 0 14px 24px rgba(0, 0, 0, 0.6) !important;
-      transform: scale(1.04);
-    }
-    .sc-card-benched {
-      opacity: 0.45;
-      filter: grayscale(0.7);
-      transform: scale(0.9) rotate(4deg);
-    }
-
-    .sc-vs-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      min-width: 64px;
-      text-align: center;
-    }
-    .sc-vs-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: #0b100c;
-      border: 2px solid var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-display);
-      font-size: 20px;
-      color: var(--gold-hi);
-    }
-    .sc-score-cmp {
-      font-family: var(--font-display);
-      font-size: 24px;
-      line-height: 1;
-      letter-spacing: 0.04em;
-    }
-    .sc-verdict {
-      font-family: var(--font-mono);
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 3px 6px;
-      border-radius: 5px;
-    }
-    .sc-verdict.win { background: var(--green-tint); color: #82ebaa; }
-    .sc-verdict.lose { background: var(--red-tint); color: #f49a9a; }
-    .sc-verdict.draw { background: var(--gold-tint); color: var(--gold-hi); }
-
-    .sc-cta-strip {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      padding: 0 4px;
-    }
-    .sc-result-note {
-      font-size: 11.5px;
-      color: var(--ink-muted);
-      text-align: center;
-    }
-
-    /* Stat Clash Horizontal TCG Hand (Thumb-Friendly Swipe/Tap Fan!) */
-    .sc-hand-section {
-      padding: 6px 0 12px;
-      background: linear-gradient(180deg, rgba(10, 16, 12, 0.25) 0%, rgba(7, 11, 8, 0.96) 28%);
-      border-top: 1px solid var(--line);
-    }
-    .sc-hand-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 12px 7px;
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-    }
-
-    .sc-hand-rail {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 12px 12px 6px;
-      scroll-snap-type: x proximity;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(222, 180, 76, 0.35) transparent;
-    }
-
-    .sc-hand-card {
-      flex: 0 0 108px;
-      scroll-snap-align: center;
-      border: none;
-      padding: 0;
-      background: none;
-      text-align: center;
-      transition: transform 180ms var(--spring);
-    }
-    .sc-hand-card .tcg-card { width: 108px; }
-    .sc-hand-card .p-art { height: 54px; }
-    .sc-hand-card .p-ovr { font-size: 22px; }
-    .sc-hand-card .p-name { font-size: 14.5px; }
-    .sc-hand-card .a6 .av { font-size: 10.5px; }
-
-    .sc-hand-card.picked {
-      transform: translateY(-12px) scale(1.05);
-      z-index: 5;
-    }
-    .sc-hand-card.picked .tcg-card {
-      box-shadow: 0 0 0 2px var(--green), 0 14px 24px rgba(0, 0, 0, 0.68);
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .sc-hand-card:hover:not(.picked):not(:disabled) { transform: translateY(-7px); }
-    }
-
-    /* Hot Stat Callout Pill on Hand Card */
-    .sc-hot-pill {
-      margin: 4px 0 2px;
-      padding: 3px 6px;
-      border-radius: 6px;
-      background: #0a0e0b;
-      border: 1px solid var(--gold);
-      color: var(--gold-hi);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-    }
-
-    /* =========================================================================
-       GOAL CELEBRATION & NATIVE <dialog> MODALS
-    ========================================================================= */
-    .goal-overlay {
-      position: fixed; inset: 0; z-index: 80; pointer-events: none;
-      display: flex; align-items: center; justify-content: center;
-      background: rgba(6, 10, 7, 0.42);
-    }
-    .goal-box {
-      background: #0b100c; border-top: 3px solid var(--gold-hi); border-bottom: 3px solid var(--gold-hi);
-      padding: 18px 54px; text-align: center; box-shadow: 0 24px 68px rgba(0,0,0,0.85);
-      animation: popIn 340ms var(--spring);
-    }
-    .goal-title { font-family: var(--font-display); font-size: 64px; line-height: 0.9; letter-spacing: 0.08em; color: var(--gold-hi); }
+    .goal-overlay { position: fixed; inset: 0; z-index: 80; pointer-events: none; display: flex; align-items: center; justify-content: center; background: rgba(5, 9, 6, 0.48); }
+    .goal-box { background: linear-gradient(180deg, #111c14 0%, #070b08 100%); border-top: 3px solid var(--gold-hi); border-bottom: 3px solid var(--gold-hi); padding: 18px 54px; text-align: center; box-shadow: 0 26px 72px rgba(0,0,0,0.88); animation: popIn 340ms var(--spring); }
+    .goal-title { font-family: var(--font-display); font-size: 66px; line-height: 0.9; letter-spacing: 0.08em; color: var(--gold-hi); }
     .goal-sub { margin-top: 4px; font-family: var(--font-mono); font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 
     dialog.fc-dialog {
-      border: 1px solid var(--line-mid); border-top: 3px solid var(--gold);
-      border-radius: 14px; background: #101713; color: var(--ink);
+      border: 1px solid rgba(223, 179, 72, 0.42); border-top: 3px solid var(--gold-hi);
+      border-radius: 14px; background: #0e1611; color: var(--ink);
       padding: 20px; width: min(440px, calc(100vw - 24px));
       max-height: calc(100dvh - 36px); overflow-y: auto;
-      box-shadow: 0 30px 80px rgba(0,0,0,0.82); margin: auto;
+      box-shadow: 0 32px 84px rgba(0,0,0,0.85); margin: auto;
     }
     dialog.fc-dialog:modal { overscroll-behavior: contain; }
-    dialog.fc-dialog::backdrop { background: rgba(4,8,5,0.82); backdrop-filter: blur(7px); overflow: hidden; overscroll-behavior: contain; }
+    dialog.fc-dialog::backdrop { background: rgba(4,7,5,0.84); backdrop-filter: blur(7px); overflow: hidden; overscroll-behavior: contain; }
     .dlg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
     .dlg-head h1 { margin: 0; font-family: var(--font-display); font-size: 28px; letter-spacing: 0.06em; color: var(--gold-hi); line-height: 1; }
     .rules-list { display: flex; flex-direction: column; gap: 11px; margin-bottom: 16px; }
     .rule-row { padding-left: 10px; border-left: 2px solid var(--gold); }
     .rule-row strong { display: block; font-size: 13px; margin-bottom: 2px; }
-    .rule-row p { margin: 0; font-size: 12px; color: var(--ink-muted); }
-
-    .benched-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      justify-items: center;
-    }
+    .rule-row p { margin: 0; font-size: 12px; color: var(--ink-soft); }
+    .benched-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; justify-items: center; }
 
     @media (max-width: 768px), (pointer: coarse) { input { font-size: 16px !important; } }
-
     @media (prefers-reduced-motion: reduce) {
-      .die-wrap.rolling .die-face, .lunge-up, .lunge-down, .tabletop.shake, .goal-box, .clash-banner, .sc-flip-in { animation: none !important; }
+      .die-wrap.rolling .die-face, .lunge-up, .lunge-down, .stadium-frame.shake, .goal-box, .clash-banner, .sc-flip-in, .sc-slam-in { animation: none !important; }
       .track-ball, .tcg-card, .bench-card, .sc-hand-card { transition-duration: 0.01ms !important; }
     }
   </style>
@@ -1079,98 +1129,181 @@
   <div id="fxLayer" aria-hidden="true"></div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 1: DUAL-MODE PHONE-FIRST LOBBY                                   -->
+  <!-- VIEW 1: FLOODLIT STADIUM LOBBY                                        -->
   <!-- ===================================================================== -->
-  <main id="lobbyView" class="lobby-shell">
-    <header class="lobby-top">
-      <div class="brand-lockup">
-        <div class="brand-shield" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm3.9 5.3-1.4 2.8-3-.9-2.2 2.2.9 3-2.8 1.4A7.94 7.94 0 0 1 4.1 12c0-.6.1-1.3.2-1.9l2.4-.7 1.7-2.4-.4-2.1A7.92 7.92 0 0 1 12 4a7.9 7.9 0 0 1 3.9 1.1ZM12 20a7.9 7.9 0 0 1-3.4-.8l2.2-1.1h2.4l2.2 1.1A7.9 7.9 0 0 1 12 20Zm5.7-2.9-1.9-1-.7-2.6 1.8-1.9 2.6.6a7.92 7.92 0 0 1-1.8 4.9Z"/>
-          </svg>
-        </div>
-        <span class="brand-name">PITCH CLASH</span>
-      </div>
-      <div style="display:flex; gap:6px;">
-        <button type="button" class="icon-pill" onclick="toggleSound()" aria-label="Toggle sound">
-          <span class="sound-icon-slot"></span>
-        </button>
-        <button type="button" class="icon-pill" onclick="openRules()">Rules</button>
-      </div>
-    </header>
+  <main id="lobbyView" class="stage-outer">
+    <div class="stadium-frame">
+      <svg class="stadium-chalk" preserveAspectRatio="none" viewBox="0 0 400 700" aria-hidden="true">
+        <rect x="14" y="14" width="372" height="672" fill="none" stroke="#f7f4ec" stroke-width="2" />
+        <line x1="14" y1="350" x2="386" y2="350" stroke="#f7f4ec" stroke-width="2" />
+        <circle cx="200" cy="350" r="64" fill="none" stroke="#f7f4ec" stroke-width="2" />
+        <circle cx="200" cy="350" r="3" fill="#f7f4ec" />
+        <rect x="92" y="14" width="216" height="94" fill="none" stroke="#f7f4ec" stroke-width="2" />
+        <rect x="92" y="592" width="216" height="94" fill="none" stroke="#f7f4ec" stroke-width="2" />
+      </svg>
 
-    <section class="lobby-center">
-      <div id="lobbyRosterBadge" class="lobby-tag">170+ Legends &amp; Stars · 2 Card Modes</div>
-      <h1 class="lobby-h1">PLAY CARDS.<br /><span>RULE THE PITCH.</span></h1>
-
-      <div id="lobbyShowcase" class="lobby-fan" aria-label="Featured player cards"></div>
-
-      <div class="lobby-panel">
-        <div>
-          <span class="lbl">Select Game Mode</span>
-          <div class="mode-switcher" role="radiogroup" aria-label="Game Mode">
-            <button type="button" class="mode-card active" data-mode="statclash" onclick="selectGameMode('statclash')">
-              <span class="mode-card-title">STAT CLASH <span class="mode-pill-new">NEW</span></span>
-              <span class="mode-card-sub">7–10 card hand · Random attribute battle · Loser benched</span>
-            </button>
-            <button type="button" class="mode-card" data-mode="dice" onclick="selectGameMode('dice')">
-              <span class="mode-card-title">DICE MATCH</span>
-              <span class="mode-card-sub">Roll 3D dice · Active &amp; Bench subs · First to 3 goals</span>
-            </button>
-          </div>
-        </div>
-
-        <div id="handSizeRow">
-          <span class="lbl">Hand Size (Both Players Equal)</span>
-          <div class="seg seg-5" role="group" aria-label="Cards per hand">
-            <button type="button" data-hsize="rand" class="active" onclick="setHandSize('rand')">7–10 Rnd</button>
-            <button type="button" data-hsize="7" onclick="setHandSize(7)">7</button>
-            <button type="button" data-hsize="8" onclick="setHandSize(8)">8</button>
-            <button type="button" data-hsize="9" onclick="setHandSize(9)">9</button>
-            <button type="button" data-hsize="10" onclick="setHandSize(10)">10</button>
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div>
-            <label for="clubNameInput" class="lbl">Club Name</label>
-            <input id="clubNameInput" class="club-input" type="text" maxlength="14" value="FC United" placeholder="Club name" />
-          </div>
-          <div>
-            <span class="lbl">AI Level</span>
-            <div class="seg" role="group" aria-label="AI Difficulty">
-              <button type="button" data-diff="club" onclick="setDiff('club')">Club</button>
-              <button type="button" data-diff="pro" class="active" onclick="setDiff('pro')">Pro</button>
-              <button type="button" data-diff="legend" onclick="setDiff('legend')">Legend</button>
+      <div class="lobby-body">
+        <header class="lobby-header">
+          <div class="crest-brand">
+            <div class="crest-badge" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm3.9 5.3-1.4 2.8-3-.9-2.2 2.2.9 3-2.8 1.4A7.94 7.94 0 0 1 4.1 12c0-.6.1-1.3.2-1.9l2.4-.7 1.7-2.4-.4-2.1A7.92 7.92 0 0 1 12 4a7.9 7.9 0 0 1 3.9 1.1ZM12 20a7.9 7.9 0 0 1-3.4-.8l2.2-1.1h2.4l2.2 1.1A7.9 7.9 0 0 1 12 20Zm5.7-2.9-1.9-1-.7-2.6 1.8-1.9 2.6.6a7.92 7.92 0 0 1-1.8 4.9Z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="crest-title">PITCH CLASH</div>
+              <div id="lobbyRosterBadge" class="crest-sub">174 STARS &amp; LEGENDS</div>
             </div>
           </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="icon-pill" onclick="toggleSound()" aria-label="Toggle sound"><span class="sound-icon-slot"></span></button>
+            <button type="button" class="icon-pill" onclick="openRules()">Rules</button>
+          </div>
+        </header>
+
+        <div class="lobby-hero-copy">
+          <h1 class="lobby-h1">BUILD THE PLAY.<br /><span>BENCH YOUR RIVAL.</span></h1>
         </div>
 
-        <div class="lobby-btns">
-          <button type="button" class="btn btn-gold" onclick="startMatch('ai')">Play vs AI</button>
-          <button type="button" class="btn btn-dark" onclick="startMatch('local')">2P Local</button>
-        </div>
+        <div id="lobbyShowcase" class="lobby-fan" aria-label="Featured player cards"></div>
 
-        <div id="lobbyModeHint" class="lobby-hint-strip">
-          <strong>Stat Clash:</strong> Each round reveals a random attribute (PAC, DRI, PAS, SHO, PHY, or DEF). Pick a card to present—higher stat wins and benches the loser's card. Most cards left in hand wins!
+        <div class="lobby-tray">
+          <div>
+            <span class="lbl">Game Mode</span>
+            <div class="mode-grid" role="radiogroup" aria-label="Game Mode">
+              <button type="button" class="mode-btn active" data-mode="statclash" onclick="selectGameMode('statclash')">
+                <span class="mode-btn-head">STAT CLASH <span class="mode-tag">TCG</span></span>
+                <span class="mode-btn-desc">7–10 cards · Random stat · Abilities, Weakness &amp; Boost</span>
+              </button>
+              <button type="button" class="mode-btn" data-mode="dice" onclick="selectGameMode('dice')">
+                <span class="mode-btn-head">DICE MATCH <span class="mode-tag" style="background:#384b3e;color:#f7f4ec;">3D</span></span>
+                <span class="mode-btn-desc">Roll 3D dice · Active &amp; Bench subs · First to 3 goals</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="handSizeRow">
+            <span class="lbl">Hand Size (Equal Random Hands)</span>
+            <div class="seg seg-5" role="group" aria-label="Cards per hand">
+              <button type="button" data-hsize="rand" class="active" onclick="setHandSize('rand')">7–10 Rnd</button>
+              <button type="button" data-hsize="7" onclick="setHandSize(7)">7</button>
+              <button type="button" data-hsize="8" onclick="setHandSize(8)">8</button>
+              <button type="button" data-hsize="9" onclick="setHandSize(9)">9</button>
+              <button type="button" data-hsize="10" onclick="setHandSize(10)">10</button>
+            </div>
+          </div>
+
+          <div class="form-2col">
+            <div>
+              <label for="clubNameInput" class="lbl">Club Name</label>
+              <input id="clubNameInput" class="club-input" type="text" maxlength="14" value="FC United" placeholder="Club name" />
+            </div>
+            <div>
+              <span class="lbl">AI Difficulty</span>
+              <div class="seg" role="group" aria-label="AI Difficulty">
+                <button type="button" data-diff="club" onclick="setDiff('club')">Club</button>
+                <button type="button" data-diff="pro" class="active" onclick="setDiff('pro')">Pro</button>
+                <button type="button" data-diff="legend" onclick="setDiff('legend')">Legend</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lobby-cta">
+            <button type="button" class="btn btn-gold" onclick="startMatch('ai')">Kick Off vs AI</button>
+            <button type="button" class="btn btn-dark" onclick="startMatch('local')">2P Local</button>
+          </div>
+
+          <div id="lobbyWheelStrip" class="wheel-strip">
+            <span><strong>TYPE EDGE:</strong> ATT &gt; MID &gt; DEF &gt; ATT (+3)</span>
+            <span><strong>2x BOOST (+5)</strong></span>
+          </div>
         </div>
       </div>
-    </section>
-
-    <div style="height:2px;"></div>
+    </div>
   </main>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 2A: DICE MATCH TABLETOP                                          -->
+  <!-- VIEW 2A: STAT CLASH TCG TABLETOP                                      -->
   <!-- ===================================================================== -->
-  <main id="diceGameView" class="tabletop-outer hidden">
-    <div id="diceTabletop" class="tabletop">
-      <svg class="table-pitch-svg" preserveAspectRatio="none" viewBox="0 0 400 700" aria-hidden="true">
-        <rect x="14" y="14" width="372" height="672" fill="none" stroke="#f5f2eb" stroke-width="2" />
-        <line x1="14" y1="350" x2="386" y2="350" stroke="#f5f2eb" stroke-width="2" />
-        <circle cx="200" cy="350" r="58" fill="none" stroke="#f5f2eb" stroke-width="2" />
-        <rect x="95" y="14" width="210" height="90" fill="none" stroke="#f5f2eb" stroke-width="2" />
-        <rect x="95" y="596" width="210" height="90" fill="none" stroke="#f5f2eb" stroke-width="2" />
+  <main id="statClashView" class="stage-outer hidden">
+    <div id="scTabletop" class="stadium-frame">
+      <svg class="stadium-chalk" preserveAspectRatio="none" viewBox="0 0 400 700" aria-hidden="true">
+        <rect x="14" y="14" width="372" height="672" fill="none" stroke="#f7f4ec" stroke-width="2" />
+        <line x1="14" y1="350" x2="386" y2="350" stroke="#f7f4ec" stroke-width="2" />
+        <circle cx="200" cy="350" r="64" fill="none" stroke="#f7f4ec" stroke-width="2" />
+        <circle cx="200" cy="350" r="3" fill="#f7f4ec" />
+        <rect x="92" y="14" width="216" height="90" fill="none" stroke="#f7f4ec" stroke-width="2" />
+        <rect x="92" y="596" width="216" height="90" fill="none" stroke="#f7f4ec" stroke-width="2" />
+      </svg>
+
+      <header class="hud-top">
+        <div class="score-cluster">
+          <span id="scMyCountChip" class="turn-chip">8 HAND</span>
+          <span id="scRoundChip" class="turn-chip gold">RD 1 / 8</span>
+          <span id="scOppCountChip" class="turn-chip opp">8 HAND</span>
+        </div>
+        <div class="hud-actions">
+          <button type="button" class="icon-pill" onclick="toggleSound()" aria-label="Toggle sound"><span class="sound-icon-slot"></span></button>
+          <button type="button" class="icon-pill" onclick="openRules()">Rules</button>
+          <button type="button" class="icon-pill danger" onclick="openExitConfirm()">Exit</button>
+        </div>
+      </header>
+
+      <section class="sc-opp-strip" aria-label="Opponent hand">
+        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+          <span id="scOppName" class="opp-label">RIVAL AI</span>
+          <div id="scOppBacks" class="sc-card-backs"></div>
+        </div>
+        <button type="button" id="scOppBenchedBtn" class="bench-pill-btn" onclick="openBenchedModal('opp')">Benched: 0</button>
+      </section>
+
+      <section id="scAttrBanner" class="sc-attr-banner" aria-live="polite">
+        <div>
+          <div class="sc-attr-kicker">ATTRIBUTE CHALLENGE</div>
+          <div id="scAttrName" class="sc-attr-name">SHOOTING</div>
+        </div>
+        <div class="sc-attr-right">
+          <span id="scAttrCode" class="sc-attr-code">SHO</span>
+          <span class="sc-wheel-mini">ATT &gt; MID &gt; DEF &gt; ATT (+3)</span>
+        </div>
+      </section>
+
+      <section class="sc-arena">
+        <div class="sc-duel-row">
+          <div class="sc-slot">
+            <span id="scMySlotLbl" class="sc-slot-lbl">FC UNITED</span>
+            <div id="scMyArenaSlot"></div>
+          </div>
+          <div class="sc-vs-col" id="scVsCol"><div class="sc-vs-badge">VS</div></div>
+          <div class="sc-slot">
+            <span id="scOppSlotLbl" class="sc-slot-lbl">RIVAL AI</span>
+            <div id="scOppArenaSlot"></div>
+          </div>
+        </div>
+        <div id="scActionDock" class="sc-action-dock"></div>
+      </section>
+
+      <section class="sc-hand-section" aria-label="Your card hand">
+        <div class="sc-hand-head">
+          <span id="scHandTitle">YOUR HAND · TAP A CARD</span>
+          <button type="button" id="scMyBenchedBtn" class="bench-pill-btn" onclick="openBenchedModal('me')">Benched: 0</button>
+        </div>
+        <div id="scHandRail" class="sc-hand-rail"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2B: DICE MATCH TABLETOP                                          -->
+  <!-- ===================================================================== -->
+  <main id="diceGameView" class="stage-outer hidden">
+    <div id="diceTabletop" class="stadium-frame">
+      <svg class="stadium-chalk" preserveAspectRatio="none" viewBox="0 0 400 700" aria-hidden="true">
+        <rect x="14" y="14" width="372" height="672" fill="none" stroke="#f7f4ec" stroke-width="2" />
+        <line x1="14" y1="350" x2="386" y2="350" stroke="#f7f4ec" stroke-width="2" />
+        <circle cx="200" cy="350" r="58" fill="none" stroke="#f7f4ec" stroke-width="2" />
+        <rect x="95" y="14" width="210" height="90" fill="none" stroke="#f7f4ec" stroke-width="2" />
+        <rect x="95" y="596" width="210" height="90" fill="none" stroke="#f7f4ec" stroke-width="2" />
       </svg>
 
       <header class="hud-top">
@@ -1201,7 +1334,7 @@
           <div id="bzMid" class="bzone here">MIDFIELD</div>
           <div id="bzBox" class="bzone">THEIR BOX</div>
           <svg id="trackBall" class="track-ball" style="left: 50%;" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" fill="#f5f2eb" stroke="#090c0a" stroke-width="1.8" />
+            <circle cx="12" cy="12" r="10" fill="#f7f4ec" stroke="#090c0a" stroke-width="1.8" />
             <polygon points="12,6.5 16,9.5 14.5,14.3 9.5,14.3 8,9.5" fill="#090c0a" />
           </svg>
         </div>
@@ -1216,81 +1349,6 @@
           <span id="myAssistTag" style="color:var(--gold-hi);"></span>
         </div>
         <div id="myBenchGrid" class="bench-grid"></div>
-      </section>
-    </div>
-  </main>
-
-  <!-- ===================================================================== -->
-  <!-- VIEW 2B: STAT CLASH TCG TABLETOP (7–10 CARD ATTRIBUTE SHOWDOWN!)      -->
-  <!-- ===================================================================== -->
-  <main id="statClashView" class="tabletop-outer hidden">
-    <div id="scTabletop" class="tabletop">
-      <svg class="table-pitch-svg" preserveAspectRatio="none" viewBox="0 0 400 700" aria-hidden="true">
-        <rect x="14" y="14" width="372" height="672" fill="none" stroke="#f5f2eb" stroke-width="2" />
-        <line x1="14" y1="350" x2="386" y2="350" stroke="#f5f2eb" stroke-width="2" />
-        <circle cx="200" cy="350" r="64" fill="none" stroke="#f5f2eb" stroke-width="2" />
-      </svg>
-
-      <!-- Top HUD: Cards in Hand + Round Counter -->
-      <header class="hud-top">
-        <div class="score-cluster">
-          <span id="scMyCountChip" class="turn-chip">8 CARDS</span>
-          <span id="scRoundChip" class="turn-chip gold">RD 1 / 8</span>
-          <span id="scOppCountChip" class="turn-chip opp">8 CARDS</span>
-        </div>
-        <div class="hud-actions">
-          <button type="button" class="icon-pill" onclick="toggleSound()" aria-label="Toggle sound"><span class="sound-icon-slot"></span></button>
-          <button type="button" class="icon-pill" onclick="openRules()">Rules</button>
-          <button type="button" class="icon-pill danger" onclick="openExitConfirm()">Exit</button>
-        </div>
-      </header>
-
-      <!-- Opponent Face-Down Card Fan + Benched Counter -->
-      <section class="sc-opp-strip" aria-label="Opponent hand">
-        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-          <span id="scOppName" class="opp-label">RIVAL AI</span>
-          <div id="scOppBacks" class="sc-card-backs"></div>
-        </div>
-        <button type="button" id="scOppBenchedBtn" class="bench-count-btn" onclick="openBenchedModal('opp')">Benched: 0</button>
-      </section>
-
-      <!-- Active Round Attribute Spotlight -->
-      <section id="scAttrBanner" class="sc-attr-banner" aria-live="polite">
-        <div>
-          <div class="sc-attr-kicker">ROUND ATTRIBUTE CHALLENGE</div>
-          <div id="scAttrName" class="sc-attr-name">SHOOTING</div>
-        </div>
-        <div id="scAttrCode" class="sc-attr-code">SHO</div>
-      </section>
-
-      <!-- Center Card vs Card Battle Stage -->
-      <section class="sc-arena">
-        <div class="sc-duel-row">
-          <div class="sc-slot">
-            <span id="scMySlotLbl" class="sc-slot-lbl">YOU</span>
-            <div id="scMyArenaSlot"></div>
-          </div>
-
-          <div class="sc-vs-col" id="scVsCol">
-            <div class="sc-vs-badge">VS</div>
-          </div>
-
-          <div class="sc-slot">
-            <span id="scOppSlotLbl" class="sc-slot-lbl">RIVAL AI</span>
-            <div id="scOppArenaSlot"></div>
-          </div>
-        </div>
-
-        <div id="scCtaStrip" class="sc-cta-strip"></div>
-      </section>
-
-      <!-- Your Interactive Swipeable Card Hand (7–10 Cards!) -->
-      <section class="sc-hand-section" aria-label="Your card hand">
-        <div class="sc-hand-head">
-          <span id="scHandTitle">YOUR HAND · TAP A CARD TO PRESENT</span>
-          <button type="button" id="scMyBenchedBtn" class="bench-count-btn" onclick="openBenchedModal('me')">Benched: 0</button>
-        </div>
-        <div id="scHandRail" class="sc-hand-rail"></div>
       </section>
     </div>
   </main>
@@ -1311,68 +1369,63 @@
     </div>
     <div class="rules-list">
       <div class="rule-row">
-        <strong>Mode 1 · Stat Clash (7–10 Card Attribute Battle)</strong>
-        <p>Both players get an equal random hand of 7–10 footballers, each with 6 attributes (<strong>PAC, DRI, PAS, SHO, PHY, DEF</strong>) and a unique <strong>TCG Skill</strong> (+3 bonus or Clutch tie-breaker). Every round picks a random attribute; both players present a card. Higher value wins—the winner keeps their card in hand and the <strong>loser's card gets benched</strong>! After all rounds (or Knockout), the player with the <strong>most cards left in hand</strong> wins (ties go to Sudden Death).</p>
+        <strong>Stat Clash — Tactical Card Showdown (7–10 Cards)</strong>
+        <p>Both players receive an equal random hand of 7–10 footballers. Each round picks a random attribute (<strong>PAC, DRI, PAS, SHO, PHY, DEF</strong>). Higher total wins—the winner keeps their card and the <strong>loser's card gets benched</strong>! Most cards left in hand wins (Sudden Death if tied).</p>
       </div>
       <div class="rule-row">
-        <strong>Mode 2 · Dice Match (First to 3 Goals)</strong>
-        <p>Roll 3 tactical 3D dice (1 free re-roll, Doubles +2 Crit, Triples +4). Spend dice on your Active Card's 1-Die Quick Move or 2-Die Signature Move, tap any Bench player to Sub In (1 Die), or bank unspent dice as Defense Shield. Push the ball into Their Box and beat their Goalkeeper in a dice showdown to score!</p>
+        <strong>Type Advantage, Active Abilities &amp; 2x Boost Tokens</strong>
+        <p><strong>Position Wheel (+3):</strong> ATT beats MID, MID beats DEF, DEF beats ATT.<br/>
+        <strong>Abilities:</strong> <em>Stopper</em> cancels rival's ability; <em>Playmaker</em> recovers 1 benched card even on a loss; <em>Finisher</em> debuffs rival's next card by -4; <em>Engine</em> gets +4 when trailing; <em>Speedster</em> gets +5 vs DEF; <em>Captain</em> wins ties &amp; buffs your next card +3.<br/>
+        <strong>Boost (+5):</strong> Each player has <strong>2 Boost Tokens</strong> per match—arm one to surge an underdog!</p>
+      </div>
+      <div class="rule-row">
+        <strong>Dice Match — 3D Dice TCG (First to 3 Goals)</strong>
+        <p>Field 1 Active card, 3 Bench cards, and 1 Keeper. Roll 3D dice (1 free re-roll; rolling a gold <strong>6</strong> grants +1 momentum; Doubles +2 Crit; Triples +4). Spend dice on Active moves, tap Bench cards to trigger a <strong>Super Sub (+2 next move)</strong>, or bank unused dice as Shield. Score 3 goals to win!</p>
       </div>
     </div>
     <form method="dialog"><button class="btn btn-gold" style="width:100%;" autofocus>Got It</button></form>
   </dialog>
 
-  <!-- NATIVE <dialog>: INSPECT PLAYER CARD -->
   <dialog id="scoutDialog" class="fc-dialog" closedby="any" aria-labelledby="scoutH1" style="max-width:320px; text-align:center;">
-    <div class="dlg-head">
-      <h1 id="scoutH1">PLAYER CARD</h1>
-      <form method="dialog"><button class="icon-pill">Close</button></form>
-    </div>
+    <div class="dlg-head"><h1 id="scoutH1">PLAYER CARD</h1><form method="dialog"><button class="icon-pill">Close</button></form></div>
     <div id="scoutBody" style="display:flex; flex-direction:column; align-items:center; gap:10px;"></div>
   </dialog>
 
-  <!-- NATIVE <dialog>: BENCHED CARDS VIEWER (STAT CLASH) -->
   <dialog id="benchedDialog" class="fc-dialog" closedby="any" aria-labelledby="benchedH1">
-    <div class="dlg-head">
-      <h1 id="benchedH1">BENCHED CARDS</h1>
-      <form method="dialog"><button class="icon-pill">Close</button></form>
-    </div>
+    <div class="dlg-head"><h1 id="benchedH1">BENCHED CARDS</h1><form method="dialog"><button class="icon-pill">Close</button></form></div>
     <div id="benchedBody"></div>
   </dialog>
 
-  <!-- NATIVE <dialog>: 2P PASS DEVICE -->
   <dialog id="passDialog" class="fc-dialog" aria-labelledby="passH1" style="max-width:360px; text-align:center;">
     <h1 id="passH1" style="font-family:var(--font-display); font-size:34px; margin:0 0 8px; color:var(--gold-hi);">PASS TO PLAYER 2</h1>
-    <p id="passSub" style="margin:0 0 18px; font-size:13px; color:var(--ink-muted);">Hand the phone over, then tap to continue.</p>
+    <p id="passSub" style="margin:0 0 18px; font-size:13px; color:var(--ink-soft);">Hand the phone over, then tap to continue.</p>
     <button type="button" class="btn btn-gold" style="width:100%;" onclick="dismissPass()">Ready</button>
   </dialog>
 
-  <!-- NATIVE <dialog>: FULL TIME -->
   <dialog id="endDialog" class="fc-dialog" aria-labelledby="endH1" style="text-align:center;">
-    <div id="endSubLbl" class="lbl" style="text-align:center; color:var(--gold);">FULL TIME</div>
+    <div id="endSubLbl" class="lbl" style="text-align:center; color:var(--gold-hi);">FULL TIME</div>
     <h1 id="endH1" style="font-family:var(--font-display); font-size:48px; margin:4px 0 10px; line-height:0.95;">VICTORY</h1>
-    <div style="display:flex; justify-content:center; align-items:center; gap:22px; padding:14px; background:#0a100c; border-radius:10px; border:1px solid var(--line); margin-bottom:16px;">
+    <div style="display:flex; justify-content:center; align-items:center; gap:22px; padding:14px; background:#080d0a; border-radius:10px; border:1px solid var(--line); margin-bottom:16px;">
       <div>
-        <div id="endP1Name" class="lbl" style="text-align:center; color:#82ebaa;">YOU</div>
+        <div id="endP1Name" class="lbl" style="text-align:center; color:#8ff4b6;">YOU</div>
         <div id="endP1Score" style="font-family:var(--font-display); font-size:48px; line-height:0.9;">0</div>
       </div>
       <div id="endMidTag" style="font-family:var(--font-mono); font-size:11px; color:var(--ink-dim);">FT</div>
       <div>
-        <div id="endP2Name" class="lbl" style="text-align:center; color:#f49a9a;">AI</div>
+        <div id="endP2Name" class="lbl" style="text-align:center; color:#ff9d9d;">AI</div>
         <div id="endP2Score" style="font-family:var(--font-display); font-size:48px; line-height:0.9;">0</div>
       </div>
     </div>
-    <div id="endSummary" style="font-size:12.5px; color:var(--ink-muted); margin-bottom:16px;"></div>
+    <div id="endSummary" style="font-size:12.5px; color:var(--ink-soft); margin-bottom:16px;"></div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
       <button type="button" class="btn btn-gold" onclick="rematch()">Rematch</button>
       <button type="button" class="btn btn-dark" onclick="exitToLobby()">Lobby</button>
     </div>
   </dialog>
 
-  <!-- NATIVE <dialog>: CONFIRM EXIT -->
   <dialog id="exitDialog" class="fc-dialog" closedby="any" aria-labelledby="exitH1" style="max-width:340px; text-align:center;">
     <h1 id="exitH1" style="font-family:var(--font-display); font-size:32px; margin:0 0 8px;">LEAVE MATCH?</h1>
-    <p style="margin:0 0 18px; font-size:13px; color:var(--ink-muted);">Current match progress will be lost.</p>
+    <p style="margin:0 0 18px; font-size:13px; color:var(--ink-soft);">Current match progress will be lost.</p>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
       <form method="dialog"><button class="btn btn-dark" style="width:100%;" autofocus>Stay</button></form>
       <button type="button" class="btn btn-red" onclick="exitToLobby()">Leave</button>
@@ -1381,12 +1434,17 @@
 
   <script>
     /* =========================================================================
-       0. UTILITIES, SVG ICONS & DIALOG LIGHT-DISMISS FALLBACK
+       0. UTILITIES, ICONS & DIALOG FALLBACK
     ========================================================================= */
     function escapeHtml(val) {
       return String(val ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
     function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
 
     function shortName(name) {
       const map = {
@@ -1422,8 +1480,7 @@
     }
 
     /* =========================================================================
-       1. EXPANDED 174-PLAYER DATABASE (54 ATT, 56 MID, 44 DEF, 20 GK)
-          Stats array: [PAC, DRI, PAS, SHO, PHY, DEF]
+       1. 174-PLAYER DATABASE + ACTIVE POKÉMON-STYLE TCG ABILITIES
     ========================================================================= */
     const ATTRS = [
       { key: "pac", code: "PAC", name: "PACE" },
@@ -1435,7 +1492,7 @@
     ];
 
     const RAW_OUTFIELD = [
-      // 54 ATTACKERS (ALL-TIME ICONS & MODERN STARS)
+      // 54 ATTACKERS
       ["pele", "Pelé", "Pele", "ATT", 96, "BRA", "ICON", 10, ["#e6bd2e", "#167a3a", "#f4f1ea"], [95, 96, 94, 97, 86, 60]],
       ["maradona", "D. Maradona", "Diego Maradona", "ATT", 96, "ARG", "ICON", 10, ["#56b4e9", "#f4f1ea", "#d9b154"], [92, 99, 95, 94, 78, 52]],
       ["messi", "Lionel Messi", "Lionel Messi", "ATT", 95, "ARG", "MIA", 10, ["#e37ba9", "#1d2226", "#f4f1ea"], [86, 98, 97, 96, 72, 48]],
@@ -1491,7 +1548,7 @@
       ["marmoush", "Omar Marmoush", "Omar Marmoush", "ATT", 88, "EGY", "MCI", 7, ["#6eb8dc", "#1a4d70", "#f4f1ea"], [94, 90, 83, 89, 80, 56]],
       ["leao", "Rafael Leão", "Rafael Leao", "ATT", 87, "POR", "MIL", 10, ["#c22525", "#14171a", "#f4f1ea"], [95, 92, 82, 85, 86, 48]],
 
-      // 56 MIDFIELDERS (ALL-TIME ICONS & MODERN STARS)
+      // 56 MIDFIELDERS
       ["zidane", "Z. Zidane", "Zinedine Zidane", "MID", 95, "FRA", "ICON", 5, ["#f4f1ea", "#1c4ea6", "#d9b154"], [83, 96, 97, 90, 88, 76]],
       ["matthaus", "L. Matthäus", "Lothar Matthaus", "MID", 94, "GER", "ICON", 10, ["#f4f1ea", "#14171a", "#d9b154"], [89, 88, 92, 91, 93, 92]],
       ["platini", "Michel Platini", "Michel Platini", "MID", 94, "FRA", "ICON", 10, ["#1c4ea6", "#f4f1ea", "#c22525"], [83, 94, 97, 94, 80, 68]],
@@ -1549,7 +1606,7 @@
       ["jneves", "João Neves", "Joao Neves", "MID", 87, "POR", "PSG", 87, ["#1a3875", "#c22525", "#f4f1ea"], [83, 88, 89, 77, 86, 87]],
       ["tchouameni", "Tchouaméni", "Aurelien Tchouameni", "MID", 87, "FRA", "RMA", 14, ["#f4f1ea", "#1c3663", "#d9b154"], [82, 82, 85, 76, 91, 89]],
 
-      // 44 DEFENDERS (ALL-TIME ICONS & MODERN STARS)
+      // 44 DEFENDERS
       ["maldini", "Paolo Maldini", "Paolo Maldini", "DEF", 95, "ITA", "ICON", 3, ["#b91c1c", "#14171a", "#d9b154"], [88, 83, 88, 66, 89, 98]],
       ["beckenbauer", "F. Beckenbauer", "Franz Beckenbauer", "DEF", 95, "GER", "ICON", 5, ["#f4f1ea", "#c22525", "#d9b154"], [86, 89, 94, 78, 88, 96]],
       ["baresi", "Franco Baresi", "Franco Baresi", "DEF", 94, "ITA", "ICON", 6, ["#b91c1c", "#14171a", "#d9b154"], [85, 82, 90, 64, 88, 98]],
@@ -1621,34 +1678,34 @@
 
     function toBonus(val) { return val >= 94 ? 4 : val >= 90 ? 3 : val >= 84 ? 2 : 1; }
 
-    function assignCardSkill(pos, ovr, a) {
-      if (ovr >= 94 && (a.sho >= 94 || a.dri >= 95 || a.def >= 96)) {
-        return { label: "CLUTCH LEGEND", attr: "all", bonus: 2, winsTies: true };
+    /* True Active Pokémon-TCG Abilities (Not Just Flat +3!) */
+    function assignActiveAbility(pos, ovr, a) {
+      if (ovr >= 94 && (a.dri >= 95 || a.pas >= 94 || a.def >= 96)) {
+        return { id: "captain", name: "CAPTAIN AURA", short: "Wins ties · Next +3" };
       }
-      const pairs = [
-        { key: "pac", val: a.pac, label: "SPEEDSTER +3 PAC" },
-        { key: "dri", val: a.dri, label: "TRICKSTER +3 DRI" },
-        { key: "pas", val: a.pas, label: "MAESTRO +3 PAS" },
-        { key: "sho", val: a.sho, label: "SNIPER +3 SHO" },
-        { key: "phy", val: a.phy, label: "TITAN +3 PHY" },
-        { key: "def", val: a.def, label: "IRON WALL +3 DEF" },
-      ].sort((x, y) => y.val - x.val);
-      return { label: pairs[0].label, attr: pairs[0].key, bonus: 3, winsTies: false };
+      if (pos === "DEF") {
+        if (a.pac >= 91) return { id: "speedster", name: "OVERLAP RUN", short: "+5 vs DEF" };
+        return { id: "stopper", name: "STOPPER", short: "Cancels rival skill" };
+      }
+      if (pos === "MID") {
+        if (a.pas >= 93) return { id: "playmaker", name: "PLAYMAKER", short: "Loss recovers 1 card" };
+        return { id: "engine", name: "ENGINE", short: "+4 when trailing" };
+      }
+      // ATT
+      if (a.pac >= 94) return { id: "speedster", name: "SPEEDSTER", short: "+5 vs DEF" };
+      if (a.pas >= 91) return { id: "playmaker", name: "PLAYMAKER", short: "Loss recovers 1 card" };
+      return { id: "finisher", name: "FINISHER", short: "Win: rival next -4" };
     }
 
     function buildDiceMoves(pos) {
-      if (pos === "ATT") {
-        return [
-          { id: "quick", name: "Drive / Finish", cost: 1, kind: "att_quick", desc: "Advance ball +1 (or Shoot in Box)" },
-          { id: "special", name: "Power Strike", cost: 2, kind: "att_power", desc: "2-Die Shot from Box or Midfield" },
-        ];
-      }
-      if (pos === "MID") {
-        return [
-          { id: "quick", name: "Through Ball", cost: 1, kind: "mid_pass", desc: "Advance +1 & arm +2 Next Shot" },
-          { id: "special", name: "Playmaker Blitz", cost: 2, kind: "mid_blitz", desc: "Advance/Shoot & -1 Opp Stamina" },
-        ];
-      }
+      if (pos === "ATT") return [
+        { id: "quick", name: "Drive / Finish", cost: 1, kind: "att_quick", desc: "Advance +1 (or Shoot in Box)" },
+        { id: "special", name: "Power Strike", cost: 2, kind: "att_power", desc: "2-Die Shot from Box or Midfield" },
+      ];
+      if (pos === "MID") return [
+        { id: "quick", name: "Through Ball", cost: 1, kind: "mid_pass", desc: "Advance +1 & arm +2 Next Shot" },
+        { id: "special", name: "Playmaker Blitz", cost: 2, kind: "mid_blitz", desc: "Advance/Shoot & -1 Opp Stamina" },
+      ];
       return [
         { id: "quick", name: "Crunch Tackle", cost: 1, kind: "def_tackle", desc: "Push ball +1 & -1 Opp Stamina" },
         { id: "special", name: "Iron Wall", cost: 2, kind: "def_wall", desc: "Push ball +1 & +3 Defense Shield" },
@@ -1660,7 +1717,7 @@
         const attrs = { pac: s[0], dri: s[1], pas: s[2], sho: s[3], phy: s[4], def: s[5] };
         const atk = toBonus(Math.round((s[1] + s[3] + s[0]) / 3));
         const defBonus = toBonus(s[5]);
-        return { id, name, searchName, pos, ovr, nat, club, num, colors, ...attrs, atk, defBonus, skill: assignCardSkill(pos, ovr, attrs), moves: buildDiceMoves(pos) };
+        return { id, name, searchName, pos, ovr, nat, club, num, colors, ...attrs, atk, defBonus, ability: assignActiveAbility(pos, ovr, attrs), moves: buildDiceMoves(pos) };
       }),
       ...RAW_GKS.map(([id, name, searchName, pos, ovr, nat, club, num, colors, s]) => {
         const savRaw = Math.round((s[0] + s[1] + s[2]) / 3);
@@ -1672,7 +1729,7 @@
     const OUTFIELD_DB = PLAYERS_DB.filter((p) => p.pos !== "GK");
 
     /* =========================================================================
-       2. PLAYER PHOTO FETCHER + JERSEY SVG
+       2. DETAILED ATHLETIC PORTRAIT & PATTERNED JERSEY SVG + THESPORTSDB CUTOUTS
     ========================================================================= */
     const imageCache = new Map();
     const imageInFlight = new Set();
@@ -1721,29 +1778,69 @@
       }
     }
 
-    function getKitSVG(p) {
+    function hexLuminance(hex) {
+      const m = String(hex || "").replace("#", "");
+      if (m.length !== 6) return 0;
+      const r = parseInt(m.slice(0, 2), 16), g = parseInt(m.slice(2, 4), 16), b = parseInt(m.slice(4, 6), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+
+    function getDetailedKitSVG(p) {
       const [c1, c2, c3] = p.colors;
       const uid = `${p.id}-${++svgUid}`;
-      const isLight = c1.toLowerCase() === "#f4f1ea" || c1.toLowerCase() === "#e8e5dc" || c1.toLowerCase() === "#e6bd2e";
-      const numFill = isLight ? "#141816" : "#f5f2eb";
+      const isLight = hexLuminance(c1) > 0.62;
+      const numFill = isLight ? "#141816" : "#f7f4ec";
+      const numStroke = isLight ? "rgba(255,255,255,0.65)" : "rgba(8,12,10,0.72)";
+      const pat = p.num % 4;
+      const patternMarkup = pat === 0
+        ? `<rect x="44" y="30" width="9" height="86" fill="${c2}" opacity="0.58"/><rect x="67" y="30" width="9" height="86" fill="${c2}" opacity="0.58"/>`
+        : pat === 1
+        ? `<polygon points="28,30 46,30 92,116 74,116" fill="${c2}" opacity="0.55"/>`
+        : pat === 2
+        ? `<rect x="26" y="58" width="68" height="16" fill="${c2}" opacity="0.58"/><line x1="26" y1="58" x2="94" y2="58" stroke="${c3}" stroke-width="1.6"/>`
+        : `<rect x="60" y="30" width="46" height="86" fill="${c2}" opacity="0.45"/>`;
+
       return `
-        <svg viewBox="0 0 120 110" style="width:92%;height:92%;display:block;">
+        <svg viewBox="0 0 120 116" style="width:94%;height:96%;display:block;">
           <defs>
-            <linearGradient id="k-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id="kg-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="${c1}" />
               <stop offset="100%" stop-color="${c2}" />
             </linearGradient>
+            <linearGradient id="sh-${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#000" stop-opacity="0.28"/>
+              <stop offset="35%" stop-color="#fff" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#000" stop-opacity="0.34"/>
+            </linearGradient>
+            <clipPath id="kc-${uid}">
+              <path d="M28 36 L47 26 L60 33 L73 26 L92 36 L110 64 L91 73 L84 56 L82 114 L38 114 L36 56 L29 73 L10 64 Z" />
+            </clipPath>
           </defs>
-          <path d="M30 26 L46 17 L60 24 L74 17 L90 26 L108 52 L90 61 L83 47 L81 106 L39 106 L37 47 L30 61 L12 52 Z"
-            fill="url(#k-${uid})" stroke="rgba(0,0,0,0.35)" stroke-width="1.5" stroke-linejoin="round" />
-          <path d="M46 17 L60 28 L74 17 L70 23 L60 32 L50 23 Z" fill="${c3}" />
-          <text x="60" y="82" text-anchor="middle" font-family="Bebas Neue, Impact, sans-serif" font-size="38" fill="${numFill}" opacity="0.92">${p.num}</text>
+          <!-- Subtle Stadium Spotlight Halo -->
+          <circle cx="60" cy="54" r="44" fill="${c3}" opacity="0.13" />
+          <!-- Athletic Neck / Bust Shadow -->
+          <path d="M51 28 L69 28 L67 16 Q60 12 53 16 Z" fill="#2a2f2c" opacity="0.48" />
+          <g clip-path="url(#kc-${uid})">
+            <rect x="0" y="0" width="120" height="116" fill="url(#kg-${uid})" />
+            ${patternMarkup}
+            <rect x="0" y="0" width="120" height="116" fill="url(#sh-${uid})" />
+          </g>
+          <path d="M28 36 L47 26 L60 33 L73 26 L92 36 L110 64 L91 73 L84 56 L82 114 L38 114 L36 56 L29 73 L10 64 Z"
+            fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="1.5" stroke-linejoin="round" />
+          <!-- Tailored V-Collar, Shoulder Piping & Club Crest Shield -->
+          <path d="M47 26 L60 37 L73 26 L69 32 L60 41 L51 32 Z" fill="${c3}" />
+          <line x1="12" y1="62" x2="29" y2="71" stroke="${c3}" stroke-width="3" />
+          <line x1="108" y1="62" x2="91" y2="71" stroke="${c3}" stroke-width="3" />
+          <path d="M68 46 L76 46 L76 53 L72 56 L68 53 Z" fill="${c3}" stroke="rgba(0,0,0,0.5)" stroke-width="0.8" />
+          <!-- Bold Kit Number with High-Contrast Edge & Subtle Drop Shadow -->
+          <text x="61" y="94" text-anchor="middle" font-family="Bebas Neue, Impact, sans-serif" font-size="38" fill="rgba(0,0,0,0.35)">${p.num}</text>
+          <text x="60" y="93" text-anchor="middle" font-family="Bebas Neue, Impact, sans-serif" font-size="38" fill="${numFill}" stroke="${numStroke}" stroke-width="2" paint-order="stroke">${p.num}</text>
         </svg>
       `;
     }
 
     /* =========================================================================
-       3. AUDIO & PARTICLES
+       3. ENHANCED STADIUM AUDIO (CROWD ROAR + DICE CLATTER + CARD SNAP) & FX
     ========================================================================= */
     let soundEnabled = true;
     let audioCtx = null;
@@ -1751,11 +1848,7 @@
     function getAudioCtx() {
       if (!soundEnabled) return null;
       try {
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return null;
-          audioCtx = new Ctx();
-        }
+        if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null; audioCtx = new Ctx(); }
         if (audioCtx.state === "suspended") audioCtx.resume();
         return audioCtx;
       } catch (_) { return null; }
@@ -1765,8 +1858,7 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       const t = ctx.currentTime + delay;
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, t);
+      osc.type = type; osc.frequency.setValueAtTime(freq, t);
       if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
       gain.gain.setValueAtTime(0.0001, t);
       gain.gain.linearRampToValueAtTime(vol, t + 0.008);
@@ -1775,19 +1867,38 @@
       osc.start(t); osc.stop(t + dur + 0.02);
     }
 
+    function crowdSwell(ctx, dur = 0.7, vol = 0.08) {
+      const len = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass"; filter.frequency.value = 820; filter.Q.value = 0.8;
+      const gain = ctx.createGain();
+      const t = ctx.currentTime;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      src.start(t); src.stop(t + dur + 0.03);
+    }
+
     function playSfx(kind) {
       const ctx = getAudioCtx();
       if (!ctx) return;
       try {
         if (kind === "dice") [0, 0.055, 0.11, 0.17, 0.24].forEach((d, i) => tone(ctx, 420 + i * 95, d, 0.04, "triangle", 0.09, 260));
         else if (kind === "tap") tone(ctx, 560, 0, 0.045, "triangle", 0.07, 760);
-        else if (kind === "flip") tone(ctx, 360, 0, 0.08, "sine", 0.09, 680);
+        else if (kind === "flip") { tone(ctx, 340, 0, 0.08, "sine", 0.09, 720); tone(ctx, 180, 0.04, 0.1, "triangle", 0.12, 80); }
+        else if (kind === "boost") { tone(ctx, 440, 0, 0.08, "triangle", 0.09, 880); tone(ctx, 660, 0.06, 0.12, "triangle", 0.09, 1100); }
         else if (kind === "sub") tone(ctx, 320, 0, 0.07, "sine", 0.08, 620);
-        else if (kind === "clash") tone(ctx, 140, 0, 0.15, "triangle", 0.22, 42);
-        else if (kind === "win") { tone(ctx, 523, 0, 0.09, "triangle", 0.09); tone(ctx, 659, 0.08, 0.11, "triangle", 0.1); tone(ctx, 784, 0.16, 0.14, "triangle", 0.1); }
-        else if (kind === "save") tone(ctx, 210, 0, 0.16, "triangle", 0.16, 78);
+        else if (kind === "clash") tone(ctx, 140, 0, 0.16, "triangle", 0.22, 40);
+        else if (kind === "win") { tone(ctx, 523, 0, 0.09, "triangle", 0.09); tone(ctx, 659, 0.08, 0.11, "triangle", 0.1); tone(ctx, 784, 0.16, 0.15, "triangle", 0.11); crowdSwell(ctx, 0.55, 0.05); }
+        else if (kind === "save") tone(ctx, 210, 0, 0.16, "triangle", 0.16, 76);
         else if (kind === "whistle") { tone(ctx, 2760, 0, 0.13, "sine", 0.06, 2900); tone(ctx, 2860, 0.16, 0.18, "sine", 0.07, 2660); }
-        else if (kind === "goal") { tone(ctx, 523, 0, 0.13, "sawtooth", 0.07); tone(ctx, 659, 0.1, 0.13, "sawtooth", 0.07); tone(ctx, 784, 0.2, 0.15, "sawtooth", 0.08); tone(ctx, 1046, 0.3, 0.38, "triangle", 0.14); }
+        else if (kind === "goal") { tone(ctx, 523, 0, 0.13, "sawtooth", 0.07); tone(ctx, 659, 0.1, 0.13, "sawtooth", 0.07); tone(ctx, 784, 0.2, 0.15, "sawtooth", 0.08); tone(ctx, 1046, 0.3, 0.4, "triangle", 0.14); crowdSwell(ctx, 1.1, 0.09); }
       } catch (_) {}
     }
 
@@ -1796,16 +1907,36 @@
     }
     window.toggleSound = function () { soundEnabled = !soundEnabled; syncSoundIcons(); };
 
+    function spawnCallout(tableId, text, toneCls = "") {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const layer = document.getElementById("fxLayer");
+      const tbl = document.getElementById(tableId);
+      if (!layer || !tbl) return;
+      const r = tbl.getBoundingClientRect();
+      const el = document.createElement("div");
+      el.className = `fx-callout ${toneCls}`;
+      el.textContent = text;
+      el.style.left = `${r.left + r.width / 2}px`;
+      el.style.top = `${r.top + r.height * 0.42}px`;
+      layer.appendChild(el);
+      const anim = el.animate([
+        { transform: "translate(-50%, -30%) scale(0.82)", opacity: 0 },
+        { transform: "translate(-50%, -60%) scale(1.04)", opacity: 1, offset: 0.25 },
+        { transform: "translate(-50%, -85%) scale(1)", opacity: 1, offset: 0.72 },
+        { transform: "translate(-50%, -120%) scale(0.96)", opacity: 0 },
+      ], { duration: 1050, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+      anim.onfinish = () => el.remove();
+    }
+
     function spawnParticles(tableId, isBig) {
       if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const layer = document.getElementById("fxLayer");
       const tbl = document.getElementById(tableId);
       if (!layer || !tbl) return;
       const r = tbl.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height * 0.44;
-      const colors = isBig ? ["#f4d57c", "#deb44c", "#2cc469", "#f5f2eb"] : ["#f4d57c", "#f5f2eb"];
-      const count = isBig ? 36 : 14;
+      const cx = r.left + r.width / 2, cy = r.top + r.height * 0.44;
+      const colors = isBig ? ["#fae092", "#dfb348", "#2ed16e", "#f7f4ec"] : ["#fae092", "#f7f4ec"];
+      const count = isBig ? 38 : 16;
       for (let i = 0; i < count; i++) {
         const el = document.createElement("div");
         el.className = isBig ? "fx-c" : "fx-p";
@@ -1815,27 +1946,18 @@
         el.style.background = colors[i % colors.length];
         layer.appendChild(el);
         const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const spd = isBig ? 100 + Math.random() * 190 : 45 + Math.random() * 90;
+        const spd = isBig ? 105 + Math.random() * 195 : 48 + Math.random() * 95;
         const anim = el.animate([
           { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 },
           { transform: `translate(${Math.cos(ang)*spd}px,${Math.sin(ang)*spd + (isBig?70:0)}px) scale(0.2) rotate(${isBig?360:0}deg)`, opacity: 0 },
-        ], { duration: isBig ? 880 : 420, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "forwards" });
+        ], { duration: isBig ? 900 : 420, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "forwards" });
         anim.onfinish = () => el.remove();
       }
       if (!isBig) { tbl.classList.remove("shake"); void tbl.offsetWidth; tbl.classList.add("shake"); }
     }
 
-    function shuffle(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    }
-
     /* =========================================================================
-       4. SHARED CARD RENDERER (6-ATTRIBUTE TCG CARD)
+       4. DETAILED COLLECTIBLE TCG CARD RENDERER
     ========================================================================= */
     function renderFullTcgCardHTML(playerId, opts = {}) {
       const p = PLAYER_MAP.get(playerId);
@@ -1843,65 +1965,73 @@
       queuePlayerImage(playerId);
       const cached = imageCache.get(p.id);
       const tier = p.ovr >= 92 ? "tier-icon" : p.ovr >= 89 ? "tier-star" : "tier-pro";
-      const { hotAttr = null, extraClass = "", showHotPill = false, skillBonusApplied = 0 } = opts;
+      const stars = p.ovr >= 94 ? "★★★" : p.ovr >= 91 ? "★★" : "★";
+      const { hotAttr = null, extraClass = "", showHotPill = false, hotOverrideVal = null, showBenchedStamp = false } = opts;
 
       const attrGrid = p.pos === "GK"
-        ? `<div style="margin-top:5px; font-family:var(--font-mono); font-size:11px; font-weight:800;">SAV +${p.sav}</div>`
+        ? `<div style="margin-top:6px; font-family:var(--font-mono); font-size:11px; font-weight:800;">SAV +${p.sav}</div>`
         : `<div class="attr6-grid">
             ${ATTRS.map((a) => {
               const isHot = hotAttr === a.key;
-              const val = p[a.key] + (isHot ? skillBonusApplied : 0);
+              const val = (isHot && hotOverrideVal !== null) ? hotOverrideVal : p[a.key];
               return `<div class="a6 ${isHot ? "hot" : ""}"><span class="al">${a.code}</span><span class="av">${val}</span></div>`;
             }).join("")}
           </div>`;
 
       const hotObj = hotAttr ? ATTRS.find((a) => a.key === hotAttr) : null;
-      const hotTotal = hotObj && p.pos !== "GK" ? p[hotAttr] + getSkillAttrBonus(p, hotAttr) : null;
-      const hotPill = (showHotPill && hotObj)
-        ? `<div class="sc-hot-pill">${hotObj.code} ${hotTotal}${getSkillAttrBonus(p, hotAttr) ? ` (+${getSkillAttrBonus(p, hotAttr)})` : ""}</div>`
+      const hotPill = (showHotPill && hotObj && p.pos !== "GK")
+        ? `<div class="sc-hot-pill">${hotObj.code} ${hotOverrideVal !== null ? hotOverrideVal : p[hotAttr]}</div>`
+        : "";
+
+      const abBox = p.ability
+        ? `<div class="p-ability-box"><div class="p-ab-title">${p.ability.name}</div><div class="p-ab-effect">${p.ability.short}</div></div>`
         : "";
 
       return `
         <div class="tcg-card portrait-size ${tier} ${extraClass}">
           <div class="tcg-inner">
-            <div class="p-top">
-              <span class="p-ovr">${p.ovr}</span>
-              <span class="p-pos">${p.pos} · ${p.nat}</span>
+            <div class="tcg-holo" aria-hidden="true"></div>
+            <div class="p-head">
+              <div class="p-ovr-stack">
+                <span class="p-ovr">${p.ovr}</span>
+                <span class="p-pos-pill ${p.pos}">${p.pos}</span>
+              </div>
+              <div class="p-meta-right">
+                <span class="p-nat-tag">${p.nat} · ${p.club}</span>
+                <span class="p-stars" aria-hidden="true">${stars}</span>
+              </div>
             </div>
-            <div class="p-art">
-              <div class="svg-fb" style="opacity:${cached ? "0.08" : "1"}">${getKitSVG(p)}</div>
+            <div class="p-art-box">
+              <div class="svg-fb" style="opacity:${cached ? "0.08" : "1"}">${getDetailedKitSVG(p)}</div>
               <img data-player-img="${p.id}" src="${cached ? escapeHtml(cached) : ""}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer" style="opacity:${cached ? "1" : "0"}" data-fade-on-error="1" />
             </div>
-            <div class="p-name">${escapeHtml(p.name)}</div>
-            ${p.skill ? `<div class="p-skill">${p.skill.label}</div>` : ""}
+            <div class="p-nameplate"><div class="p-name">${escapeHtml(p.name)}</div></div>
+            ${abBox}
             ${hotPill}
             ${attrGrid}
+            ${showBenchedStamp ? `<div class="benched-stamp">BENCHED</div>` : ""}
           </div>
         </div>
       `;
     }
 
-    function getSkillAttrBonus(card, attrKey) {
-      if (!card?.skill) return 0;
-      if (card.skill.attr === "all") return card.skill.bonus;
-      if (card.skill.attr === attrKey) return card.skill.bonus;
-      return 0;
-    }
-
     /* =========================================================================
-       5. MODE 2 ENGINE: STAT CLASH (7–10 CARD ATTRIBUTE SHOWDOWN!)
+       5. MODE 1 ENGINE: STAT CLASH (ACTIVE ABILITIES + TYPE WHEEL + 2x BOOST!)
     ========================================================================= */
-    let activeMode = "statclash"; // "statclash" | "dice"
-    let handSizeSetting = "rand"; // "rand" | 7 | 8 | 9 | 10
+    let activeMode = "statclash";
+    let handSizeSetting = "rand";
     let difficulty = "pro";
     let scGame = null;
     let scSelectedId = null;
+    let scBoostArmed = false;
     let scSpinTimer = null;
 
+    function posBeats(pA, pB) {
+      return (pA === "ATT" && pB === "MID") || (pA === "MID" && pB === "DEF") || (pA === "DEF" && pB === "ATT");
+    }
+
     function dealStatClashHands(size) {
-      const pool = shuffle(OUTFIELD_DB);
-      // Pair adjacent OVRs so both hands have fair random power + variety!
-      const sorted = pool.slice(0, size * 2).sort((a, b) => b.ovr - a.ovr);
+      const sorted = shuffle(OUTFIELD_DB).slice(0, size * 2).sort((a, b) => b.ovr - a.ovr);
       const h1 = [], h2 = [];
       for (let i = 0; i < sorted.length; i += 2) {
         if (Math.random() < 0.5) { h1.push(sorted[i].id); h2.push(sorted[i + 1].id); }
@@ -1918,95 +2048,137 @@
     function createStatClash(playMode, p1Name, p2Name) {
       const handSize = handSizeSetting === "rand" ? (7 + Math.floor(Math.random() * 4)) : Number(handSizeSetting);
       const dealt = dealStatClashHands(handSize);
-      const firstAttr = pickNextAttribute(null);
       return {
-        playMode, // "ai" | "local"
-        difficulty,
-        handSize,
-        totalRounds: handSize,
-        round: 1,
-        suddenDeath: false,
-        attr: firstAttr,
-        phase: "pick", // "pick" | "reveal" | "finished"
-        viewerSide: "p1",
-        p1: { name: p1Name, hand: dealt.p1Hand, benched: [], roundsWon: 0 },
-        p2: { name: p2Name, hand: dealt.p2Hand, benched: [], roundsWon: 0 },
-        p1Pick: null,
-        p2Pick: null,
-        lastResult: null,
-        winnerSide: null,
+        playMode, difficulty, handSize, totalRounds: handSize, round: 1, suddenDeath: false,
+        attr: pickNextAttribute(null), phase: "pick", viewerSide: "p1",
+        p1: { name: p1Name, hand: dealt.p1Hand, benched: [], roundsWon: 0, boosts: 2, nextMod: 0 },
+        p2: { name: p2Name, hand: dealt.p2Hand, benched: [], roundsWon: 0, boosts: 2, nextMod: 0 },
+        p1Pick: null, p2Pick: null, p1Boost: false, p2Boost: false,
+        lastResult: null, winnerSide: null,
       };
     }
 
-    function chooseAiStatCard(state) {
-      const aiHand = state.p2.hand.map((id) => PLAYER_MAP.get(id));
-      const attrKey = state.attr.key;
-      const scored = aiHand.map((c) => ({
-        id: c.id,
-        val: c[attrKey] + getSkillAttrBonus(c, attrKey),
-        ovr: c.ovr,
-      })).sort((a, b) => b.val - a.val);
+    function chooseAiStatDecision(state) {
+      const ai = state.p2;
+      const k = state.attr.key;
+      const trailing = ai.hand.length < state.p1.hand.length;
+      const scored = ai.hand.map((id) => {
+        const c = PLAYER_MAP.get(id);
+        let est = c[k];
+        if (c.ability?.id === "engine" && trailing) est += 4;
+        if (c.ability?.id === "speedster") est += 2;
+        return { id, c, est };
+      }).sort((a, b) => b.est - a.est);
 
       if (state.difficulty === "club") {
-        return scored[Math.floor(Math.random() * scored.length)].id;
+        return { cardId: scored[Math.floor(Math.random() * scored.length)].id, useBoost: false };
       }
-      // Smart Pro/Legend AI: if our top card is weak (< 84) and we have > 2 cards, dump our weakest card to bait!
-      const best = scored[0];
-      const worst = scored[scored.length - 1];
-      if (scored.length >= 3 && best.val < 83 && Math.random() < (state.difficulty === "legend" ? 0.72 : 0.45)) {
-        return worst.id;
+      const best = scored[0], worst = scored[scored.length - 1];
+      // Smart sacrifice when best card is weak
+      if (scored.length >= 3 && best.est < 82 && Math.random() < (state.difficulty === "legend" ? 0.7 : 0.45)) {
+        return { cardId: worst.id, useBoost: false };
       }
-      // On Legend, sometimes play 2nd best if it's already >= 91 to save #1, else play best
-      if (state.difficulty === "legend" && scored.length >= 2 && scored[1].val >= 91 && Math.random() < 0.35) {
-        return scored[1].id;
-      }
-      return best.id;
+      // Smart Boost when close/important round and AI has boosts left
+      const useBoost = ai.boosts > 0 && best.est >= 84 && best.est <= 92
+        && (trailing || state.round >= state.totalRounds - 2) && Math.random() < (state.difficulty === "legend" ? 0.55 : 0.35);
+      return { cardId: best.id, useBoost };
     }
 
     function resolveStatClashRound(state) {
       const c1 = PLAYER_MAP.get(state.p1Pick);
       const c2 = PLAYER_MAP.get(state.p2Pick);
       const k = state.attr.key;
-      const b1 = getSkillAttrBonus(c1, k);
-      const b2 = getSkillAttrBonus(c2, k);
-      const v1 = c1[k] + b1;
-      const v2 = c2[k] + b2;
+      const bonuses = [];
+
+      // Check Stopper cancellation
+      const p1Cancelled = c2.ability?.id === "stopper";
+      const p2Cancelled = c1.ability?.id === "stopper";
+      if (p1Cancelled) bonuses.push(`${shortName(c2.name)} STOPPER cancels ${shortName(c1.name)} skill`);
+      if (p2Cancelled) bonuses.push(`${shortName(c1.name)} STOPPER cancels ${shortName(c2.name)} skill`);
+
+      let v1 = c1[k] + state.p1.nextMod;
+      let v2 = c2[k] + state.p2.nextMod;
+      if (state.p1.nextMod) bonuses.push(`${state.p1.name} carry ${state.p1.nextMod > 0 ? "+" : ""}${state.p1.nextMod}`);
+      if (state.p2.nextMod) bonuses.push(`${state.p2.name} carry ${state.p2.nextMod > 0 ? "+" : ""}${state.p2.nextMod}`);
+      state.p1.nextMod = 0; state.p2.nextMod = 0;
+
+      // Position Type Wheel (+3)
+      if (posBeats(c1.pos, c2.pos)) { v1 += 3; bonuses.push(`${c1.pos} > ${c2.pos} (+3)`); }
+      else if (posBeats(c2.pos, c1.pos)) { v2 += 3; bonuses.push(`${c2.pos} > ${c1.pos} (+3)`); }
+
+      // Active Card Abilities (Pre-Compare)
+      if (!p1Cancelled) {
+        if (c1.ability?.id === "speedster" && c2.pos === "DEF") { v1 += 5; bonuses.push(`${shortName(c1.name)} SPEEDSTER +5`); }
+        if (c1.ability?.id === "engine" && state.p1.hand.length < state.p2.hand.length) { v1 += 4; bonuses.push(`${shortName(c1.name)} ENGINE +4`); }
+      }
+      if (!p2Cancelled) {
+        if (c2.ability?.id === "speedster" && c1.pos === "DEF") { v2 += 5; bonuses.push(`${shortName(c2.name)} SPEEDSTER +5`); }
+        if (c2.ability?.id === "engine" && state.p2.hand.length < state.p1.hand.length) { v2 += 4; bonuses.push(`${shortName(c2.name)} ENGINE +4`); }
+      }
+
+      // Boost Tokens (+5)
+      if (state.p1Boost && state.p1.boosts > 0) { state.p1.boosts -= 1; v1 += 5; bonuses.push(`${state.p1.name} BOOST +5`); }
+      if (state.p2Boost && state.p2.boosts > 0) { state.p2.boosts -= 1; v2 += 5; bonuses.push(`${state.p2.name} BOOST +5`); }
 
       let winner = "draw";
       if (v1 > v2) winner = "p1";
       else if (v2 > v1) winner = "p2";
-      else if (c1.skill?.winsTies && !c2.skill?.winsTies) winner = "p1";
-      else if (c2.skill?.winsTies && !c1.skill?.winsTies) winner = "p2";
+      else if (!p1Cancelled && c1.ability?.id === "captain" && !(!p2Cancelled && c2.ability?.id === "captain")) { winner = "p1"; bonuses.push("CAPTAIN WINS TIE"); }
+      else if (!p2Cancelled && c2.ability?.id === "captain" && !(!p1Cancelled && c1.ability?.id === "captain")) { winner = "p2"; bonuses.push("CAPTAIN WINS TIE"); }
 
+      // Post-Compare Active Abilities + Benching!
+      let extraNote = "";
       if (winner === "p1") {
         state.p1.roundsWon += 1;
         state.p2.hand = state.p2.hand.filter((id) => id !== c2.id);
         state.p2.benched.push(c2.id);
+        if (!p1Cancelled && c1.ability?.id === "finisher") { state.p2.nextMod -= 4; bonuses.push("FINISHER: RIVAL NEXT -4"); }
+        if (!p1Cancelled && c1.ability?.id === "captain") { state.p1.nextMod += 3; bonuses.push("CAPTAIN: NEXT +3"); }
+        // Playmaker rescue on loss for P2!
+        if (!p2Cancelled && c2.ability?.id === "playmaker" && state.p2.benched.length >= 2) {
+          const rescued = state.p2.benched.shift();
+          state.p2.hand.push(rescued);
+          extraNote = ` ${shortName(c2.name)}'s Playmaker rescued ${shortName(PLAYER_MAP.get(rescued).name)}!`;
+        }
       } else if (winner === "p2") {
         state.p2.roundsWon += 1;
         state.p1.hand = state.p1.hand.filter((id) => id !== c1.id);
         state.p1.benched.push(c1.id);
+        if (!p2Cancelled && c2.ability?.id === "finisher") { state.p1.nextMod -= 4; bonuses.push("FINISHER: YOUR NEXT -4"); }
+        if (!p2Cancelled && c2.ability?.id === "captain") { state.p2.nextMod += 3; bonuses.push("CAPTAIN: RIVAL NEXT +3"); }
+        // Playmaker rescue on loss for P1!
+        if (!p1Cancelled && c1.ability?.id === "playmaker" && state.p1.benched.length >= 2) {
+          const rescued = state.p1.benched.shift();
+          state.p1.hand.push(rescued);
+          extraNote = ` Playmaker rescued ${shortName(PLAYER_MAP.get(rescued).name)} back to your hand!`;
+        }
       }
 
       state.phase = "reveal";
       state.lastResult = {
-        winner,
-        c1Id: c1.id, c2Id: c2.id,
-        v1, v2, b1, b2,
-        attr: state.attr,
-        note: winner === "p1"
-          ? `${c1.name} (${v1}) beats ${c2.name} (${v2}) — ${shortName(c2.name)} is BENCHED!`
+        winner, c1Id: c1.id, c2Id: c2.id, v1, v2, attr: state.attr, bonuses,
+        note: (winner === "p1"
+          ? `${c1.name} (${v1}) beats ${c2.name} (${v2}) — ${shortName(c2.name)} BENCHED!`
           : winner === "p2"
-          ? `${c2.name} (${v2}) beats ${c1.name} (${v1}) — ${shortName(c1.name)} is BENCHED!`
-          : `Tie at ${v1} ${state.attr.code}! Both cards return safely to hand.`,
+          ? `${c2.name} (${v2}) beats ${c1.name} (${v1}) — ${shortName(c1.name)} BENCHED!`
+          : `Deadlock at ${v1} ${state.attr.code}! Both cards return to hand.`) + extraNote,
       };
 
       playSfx("flip");
       renderStatClash();
       setTimeout(() => {
-        if (winner === "p1") { playSfx("win"); spawnParticles("scTabletop", false); }
-        else if (winner === "p2") { playSfx("save"); spawnParticles("scTabletop", false); }
-      }, 220);
+        if (winner === "p1") {
+          playSfx("win");
+          spawnParticles("scTabletop", false);
+          spawnCallout("scTabletop", `${shortName(c2.name).toUpperCase()} BENCHED!`, "good");
+        } else if (winner === "p2") {
+          playSfx("save");
+          spawnParticles("scTabletop", false);
+          spawnCallout("scTabletop", `${shortName(c1.name).toUpperCase()} BENCHED`, "bad");
+        } else {
+          spawnCallout("scTabletop", "DRAW · RETRY");
+        }
+      }, 240);
     }
 
     window.scSelectHandCard = function (cardId) {
@@ -2016,28 +2188,37 @@
       renderStatClash();
     };
 
+    window.scToggleBoost = function () {
+      if (!scGame || scGame.phase !== "pick") return;
+      if (scGame[scGame.viewerSide].boosts <= 0) return;
+      scBoostArmed = !scBoostArmed;
+      playSfx(scBoostArmed ? "boost" : "tap");
+      renderStatClash();
+    };
+
     window.scPresentCard = function () {
       if (!scGame || scGame.phase !== "pick" || !scSelectedId) return;
       const side = scGame.viewerSide;
-      if (side === "p1") scGame.p1Pick = scSelectedId;
-      else scGame.p2Pick = scSelectedId;
-      scSelectedId = null;
+      if (side === "p1") { scGame.p1Pick = scSelectedId; scGame.p1Boost = scBoostArmed; }
+      else { scGame.p2Pick = scSelectedId; scGame.p2Boost = scBoostArmed; }
+      scSelectedId = null; scBoostArmed = false;
       playSfx("tap");
 
       if (scGame.playMode === "ai") {
-        scGame.p2Pick = chooseAiStatCard(scGame);
+        const aiDec = chooseAiStatDecision(scGame);
+        scGame.p2Pick = aiDec.cardId;
+        scGame.p2Boost = aiDec.useBoost;
         resolveStatClashRound(scGame);
         return;
       }
 
-      // 2P Local
       if (scGame.p1Pick && scGame.p2Pick) {
         scGame.viewerSide = "p1";
         resolveStatClashRound(scGame);
       } else {
         scGame.viewerSide = "p2";
         document.getElementById("passH1").textContent = `PASS TO ${scGame.p2.name.toUpperCase()}`;
-        document.getElementById("passSub").textContent = `${scGame.attr.name} (${scGame.attr.code}) round — pick your card!`;
+        document.getElementById("passSub").textContent = `${scGame.attr.name} (${scGame.attr.code}) round — choose your card!`;
         document.getElementById("passDialog").showModal();
         renderStatClash();
       }
@@ -2046,34 +2227,18 @@
     window.scNextRound = function () {
       if (!scGame || scGame.phase !== "reveal") return;
       playSfx("tap");
-
-      // Check Knockout (0 cards left)
-      if (scGame.p1.hand.length === 0 || scGame.p2.hand.length === 0) {
-        finishStatClash();
-        return;
-      }
-      // Check Sudden Death resolution
-      if (scGame.suddenDeath && scGame.p1.hand.length !== scGame.p2.hand.length) {
-        finishStatClash();
-        return;
-      }
-      // Check End of Regulation Rounds
+      if (scGame.p1.hand.length === 0 || scGame.p2.hand.length === 0) { finishStatClash(); return; }
+      if (scGame.suddenDeath && scGame.p1.hand.length !== scGame.p2.hand.length) { finishStatClash(); return; }
       if (!scGame.suddenDeath && scGame.round >= scGame.totalRounds) {
-        if (scGame.p1.hand.length !== scGame.p2.hand.length) {
-          finishStatClash();
-          return;
-        }
+        if (scGame.p1.hand.length !== scGame.p2.hand.length) { finishStatClash(); return; }
         scGame.suddenDeath = true;
       }
 
       scGame.round += 1;
       scGame.attr = pickNextAttribute(scGame.attr.key);
-      scGame.phase = "pick";
-      scGame.viewerSide = "p1";
-      scGame.p1Pick = null;
-      scGame.p2Pick = null;
-      scGame.lastResult = null;
-      scSelectedId = null;
+      scGame.phase = "pick"; scGame.viewerSide = "p1";
+      scGame.p1Pick = null; scGame.p2Pick = null; scGame.p1Boost = false; scGame.p2Boost = false;
+      scGame.lastResult = null; scSelectedId = null; scBoostArmed = false;
 
       if (scGame.playMode === "local") {
         document.getElementById("passH1").textContent = `PASS TO ${scGame.p1.name.toUpperCase()}`;
@@ -2098,33 +2263,28 @@
       let ticks = 0;
       scSpinTimer = setInterval(() => {
         const a = ATTRS[ticks % ATTRS.length];
-        nameEl.textContent = a.name;
-        codeEl.textContent = a.code;
-        ticks++;
+        nameEl.textContent = a.name; codeEl.textContent = a.code; ticks++;
         if (ticks >= 7) {
-          clearInterval(scSpinTimer);
-          banner.classList.remove("spinning");
-          nameEl.textContent = finalAttr.name;
-          codeEl.textContent = finalAttr.code;
+          clearInterval(scSpinTimer); banner.classList.remove("spinning");
+          nameEl.textContent = finalAttr.name; codeEl.textContent = finalAttr.code;
           playSfx("tap");
         }
-      }, 55);
+      }, 52);
     }
 
     function finishStatClash() {
       scGame.phase = "finished";
       scGame.winnerSide = scGame.p1.hand.length > scGame.p2.hand.length ? "p1" : "p2";
       renderStatClash();
-
       const iWon = scGame.winnerSide === "p1";
-      document.getElementById("endSubLbl").textContent = scGame.suddenDeath ? "SUDDEN DEATH · MOST CARDS IN HAND" : `FULL MATCH (${scGame.totalRounds} ROUNDS) · CARDS LEFT`;
+      document.getElementById("endSubLbl").textContent = scGame.suddenDeath ? "SUDDEN DEATH · CARDS IN HAND" : `${scGame.totalRounds} ROUNDS · CARDS LEFT IN HAND`;
       document.getElementById("endH1").textContent = scGame.playMode === "local" ? `${scGame[scGame.winnerSide].name.toUpperCase()} WINS` : iWon ? "VICTORY" : "DEFEAT";
       document.getElementById("endP1Name").textContent = scGame.p1.name;
       document.getElementById("endP1Score").textContent = scGame.p1.hand.length;
       document.getElementById("endP2Name").textContent = scGame.p2.name;
       document.getElementById("endP2Score").textContent = scGame.p2.hand.length;
       document.getElementById("endMidTag").textContent = "CARDS";
-      document.getElementById("endSummary").textContent = `Rounds Won: ${scGame.p1.roundsWon} - ${scGame.p2.roundsWon} · Opponent Cards Benched: ${scGame.p2.benched.length}`;
+      document.getElementById("endSummary").textContent = `Rounds Won: ${scGame.p1.roundsWon} - ${scGame.p2.roundsWon} · Opponent Benched: ${scGame.p2.benched.length}`;
       document.getElementById("endDialog").showModal();
       playSfx("whistle");
       if (iWon || scGame.playMode === "local") spawnParticles("scTabletop", true);
@@ -2132,28 +2292,23 @@
 
     window.openBenchedModal = function (who) {
       if (!scGame) return;
-      const mySide = scGame.viewerSide;
-      const oppSide = mySide === "p1" ? "p2" : "p1";
+      const mySide = scGame.viewerSide, oppSide = mySide === "p1" ? "p2" : "p1";
       const team = who === "me" ? scGame[mySide] : scGame[oppSide];
       document.getElementById("benchedH1").textContent = `${team.name.toUpperCase()} BENCHED (${team.benched.length})`;
       document.getElementById("benchedBody").innerHTML = team.benched.length
         ? `<div class="benched-grid">${team.benched.map((id) => renderFullTcgCardHTML(id)).join("")}</div>`
-        : `<p style="text-align:center; color:var(--ink-muted); font-size:13px;">No cards benched yet.</p>`;
+        : `<p style="text-align:center; color:var(--ink-soft); font-size:13px;">No cards benched yet.</p>`;
       document.getElementById("benchedDialog").showModal();
     };
 
     function renderStatClash() {
       if (!scGame) return;
-      const mySide = scGame.viewerSide;
-      const oppSide = mySide === "p1" ? "p2" : "p1";
-      const me = scGame[mySide];
-      const opp = scGame[oppSide];
-      const attr = scGame.attr;
+      const mySide = scGame.viewerSide, oppSide = mySide === "p1" ? "p2" : "p1";
+      const me = scGame[mySide], opp = scGame[oppSide], attr = scGame.attr;
 
-      document.getElementById("scMyCountChip").textContent = `${me.hand.length} IN HAND`;
-      document.getElementById("scOppCountChip").textContent = `${opp.hand.length} IN HAND`;
+      document.getElementById("scMyCountChip").textContent = `${me.hand.length} HAND`;
+      document.getElementById("scOppCountChip").textContent = `${opp.hand.length} HAND`;
       document.getElementById("scRoundChip").textContent = scGame.suddenDeath ? "SUDDEN DEATH" : `RD ${scGame.round} / ${scGame.totalRounds}`;
-
       document.getElementById("scOppName").textContent = opp.name;
       document.getElementById("scOppBacks").innerHTML = Array.from({ length: Math.min(10, opp.hand.length) }, () => `<span class="sc-mini-back"></span>`).join("");
       document.getElementById("scOppBenchedBtn").textContent = `Benched: ${opp.benched.length}`;
@@ -2161,14 +2316,13 @@
 
       document.getElementById("scAttrName").textContent = attr.name;
       document.getElementById("scAttrCode").textContent = attr.code;
-
       document.getElementById("scMySlotLbl").textContent = me.name;
       document.getElementById("scOppSlotLbl").textContent = opp.name;
 
       const mySlot = document.getElementById("scMyArenaSlot");
       const oppSlot = document.getElementById("scOppArenaSlot");
       const vsCol = document.getElementById("scVsCol");
-      const ctaStrip = document.getElementById("scCtaStrip");
+      const dock = document.getElementById("scActionDock");
 
       if (scGame.phase === "reveal" && scGame.lastResult) {
         const res = scGame.lastResult;
@@ -2176,83 +2330,86 @@
         const oppCardId = mySide === "p1" ? res.c2Id : res.c1Id;
         const myVal = mySide === "p1" ? res.v1 : res.v2;
         const oppVal = mySide === "p1" ? res.v2 : res.v1;
-        const myBon = mySide === "p1" ? res.b1 : res.b2;
-        const oppBon = mySide === "p1" ? res.b2 : res.b1;
-        const iWon = res.winner === mySide;
-        const iLost = res.winner === oppSide;
+        const iWon = res.winner === mySide, iLost = res.winner === oppSide;
 
         mySlot.innerHTML = renderFullTcgCardHTML(myCardId, {
-          hotAttr: res.attr.key,
-          skillBonusApplied: myBon,
+          hotAttr: res.attr.key, hotOverrideVal: myVal,
           extraClass: iWon ? "sc-card-win" : iLost ? "sc-card-benched" : "",
+          showBenchedStamp: iLost,
         });
         oppSlot.innerHTML = renderFullTcgCardHTML(oppCardId, {
-          hotAttr: res.attr.key,
-          skillBonusApplied: oppBon,
+          hotAttr: res.attr.key, hotOverrideVal: oppVal,
           extraClass: `sc-flip-in ${iLost ? "sc-card-win" : iWon ? "sc-card-benched" : ""}`,
+          showBenchedStamp: iWon,
         });
 
-        const vCls = iWon ? "win" : iLost ? "lose" : "draw";
-        const vTxt = iWon ? "YOU WIN" : iLost ? "BENCHED" : "DRAW";
         vsCol.innerHTML = `
           <div class="sc-score-cmp">
-            <span style="color:${iWon ? "var(--green)" : "var(--ink)"};">${myVal}</span>
+            <span style="color:${iWon ? "var(--emerald)" : "var(--ink)"};">${myVal}</span>
             <span style="opacity:0.4; font-size:16px;">-</span>
-            <span style="color:${iLost ? "var(--red)" : "var(--ink)"};">${oppVal}</span>
+            <span style="color:${iLost ? "var(--crimson)" : "var(--ink)"};">${oppVal}</span>
           </div>
-          <span class="sc-verdict ${vCls}">${vTxt}</span>
+          <span class="sc-verdict ${iWon ? "win" : iLost ? "lose" : "draw"}">${iWon ? "WIN" : iLost ? "BENCHED" : "DRAW"}</span>
         `;
 
         const isDone = scGame.p1.hand.length === 0 || scGame.p2.hand.length === 0
           || (scGame.suddenDeath && scGame.p1.hand.length !== scGame.p2.hand.length)
           || (!scGame.suddenDeath && scGame.round >= scGame.totalRounds && scGame.p1.hand.length !== scGame.p2.hand.length);
 
-        ctaStrip.innerHTML = `
+        const chipsHtml = res.bonuses.length
+          ? `<div class="sc-bonuses-strip">${res.bonuses.map((b) => `<span class="bonus-chip">${escapeHtml(b)}</span>`).join("")}</div>`
+          : "";
+
+        dock.innerHTML = `
+          ${chipsHtml}
           <div class="sc-result-note">${escapeHtml(res.note)}</div>
-          <button type="button" class="btn btn-gold" style="width:100%; max-width:260px;" onclick="scNextRound()">
-            ${isDone ? "See Final Result" : "Next Attribute Round"}
+          <button type="button" class="btn btn-gold" style="width:100%; max-width:270px;" onclick="scNextRound()">
+            ${isDone ? "Final Result" : "Next Attribute Round"}
           </button>
         `;
       } else {
-        if (scSelectedId) {
-          const p = PLAYER_MAP.get(scSelectedId);
-          mySlot.innerHTML = renderFullTcgCardHTML(scSelectedId, {
-            hotAttr: attr.key,
-            skillBonusApplied: getSkillAttrBonus(p, attr.key),
-          });
-        } else {
-          mySlot.innerHTML = `<div class="sc-empty-slot"><span>PICK A CARD</span><span>FOR ${attr.code}</span></div>`;
-        }
+        const selP = scSelectedId ? PLAYER_MAP.get(scSelectedId) : null;
+        const modTotal = (me.nextMod || 0) + (scBoostArmed ? 5 : 0);
+        const selVal = selP ? selP[attr.key] + modTotal : null;
 
-        oppSlot.innerHTML = `<div class="sc-card-back-lg"><span>PITCH CLASH</span><span style="font-family:var(--font-mono); font-size:9px; opacity:0.75;">READY</span></div>`;
+        mySlot.innerHTML = selP
+          ? renderFullTcgCardHTML(scSelectedId, { hotAttr: attr.key, hotOverrideVal: selVal, extraClass: "sc-slam-in" })
+          : `<div class="sc-empty-slot"><span>SELECT A CARD</span><span>FOR ${attr.code}</span></div>`;
+
+        oppSlot.innerHTML = `<div class="sc-card-back-lg"><span>PITCH CLASH</span><span style="font-family:var(--font-mono); font-size:9px; opacity:0.75;">FACE DOWN</span></div>`;
         vsCol.innerHTML = `<div class="sc-vs-badge">VS</div>`;
 
-        const selP = scSelectedId ? PLAYER_MAP.get(scSelectedId) : null;
-        const selVal = selP ? selP[attr.key] + getSkillAttrBonus(selP, attr.key) : null;
-        ctaStrip.innerHTML = `
-          <button type="button" class="btn btn-green" style="width:100%; max-width:260px;" ${!selP ? "disabled" : ""} onclick="scPresentCard()">
-            ${selP ? `Present ${shortName(selP.name)} (${selVal} ${attr.code})` : `Select a Card Below`}
-          </button>
+        const carryNote = me.nextMod ? `<div class="sc-bonuses-strip"><span class="bonus-chip">ACTIVE MODIFIER: ${me.nextMod > 0 ? "+" : ""}${me.nextMod} THIS ROUND</span></div>` : "";
+        dock.innerHTML = `
+          ${carryNote}
+          <div class="sc-btn-row">
+            <button type="button" class="boost-toggle ${scBoostArmed ? "armed" : ""}" ${me.boosts <= 0 ? "disabled" : ""} onclick="scToggleBoost()">
+              <span>BOOST +5</span>
+              <span style="font-size:8.5px; opacity:0.85;">${me.boosts} LEFT</span>
+            </button>
+            <button type="button" class="btn btn-green" style="flex:1;" ${!selP ? "disabled" : ""} onclick="scPresentCard()">
+              ${selP ? `Play ${shortName(selP.name)} (${selVal})` : "Pick Card Below"}
+            </button>
+          </div>
         `;
       }
 
-      // Render Swipeable TCG Hand sorted cleanly with active attribute highlighted!
       document.getElementById("scHandTitle").textContent = scGame.phase === "pick"
         ? `${me.name.toUpperCase()} · TAP A CARD FOR ${attr.code}`
-        : `${me.name.toUpperCase()} · ${me.hand.length} CARDS REMAINING`;
+        : `${me.name.toUpperCase()} · ${me.hand.length} CARDS LEFT`;
 
       document.getElementById("scHandRail").innerHTML = me.hand.map((id) => {
         const picked = scSelectedId === id && scGame.phase === "pick";
         return `
           <button type="button" class="sc-hand-card ${picked ? "picked" : ""}" ${scGame.phase !== "pick" ? "disabled" : ""} onclick="scSelectHandCard('${id}')">
-            ${renderFullTcgCardHTML(id, { hotAttr: attr.key, showHotPill: true, skillBonusApplied: getSkillAttrBonus(PLAYER_MAP.get(id), attr.key) })}
+            ${renderFullTcgCardHTML(id, { hotAttr: attr.key, showHotPill: true })}
           </button>
         `;
       }).join("");
     }
 
     /* =========================================================================
-       6. MODE 1 ENGINE: DICE MATCH (3D DICE + ACTIVE/BENCH + FIRST TO 3)
+       6. MODE 2 ENGINE: DICE MATCH (3D DICE + GOLD 6 STAR DIE + BENCH SUBS)
     ========================================================================= */
     const PIP_MAP = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 
@@ -2261,9 +2418,7 @@
       const slots = PIP_MAP[val] || PIP_MAP[1];
       const cells = Array.from({ length: 9 }, (_, i) => slots.includes(i) ? `<span class="pip"></span>` : `<span></span>`).join("");
       const cls = ["die-wrap", locked ? "locked" : "", spent ? "spent" : "", rolling ? "rolling" : "", isOpp ? "is-opp" : ""].filter(Boolean).join(" ");
-      if (!clickable) {
-        return `<div class="${cls}" style="cursor:default;" aria-label="Die ${val}"><div class="die-face val-${val}">${cells}</div>${locked && !spent ? `<span class="die-lock-tag">LOCK</span>` : ""}</div>`;
-      }
+      if (!clickable) return `<div class="${cls}" style="cursor:default;" aria-label="Die ${val}"><div class="die-face val-${val}">${cells}</div>${locked && !spent ? `<span class="die-lock-tag">LOCK</span>` : ""}</div>`;
       return `<button type="button" class="${cls}" onclick="toggleDieLock(${idx})" aria-label="Die ${val}${locked ? " locked" : ""}"><div class="die-face val-${val}">${cells}</div>${locked && !spent ? `<span class="die-lock-tag">LOCK</span>` : ""}</button>`;
     }
 
@@ -2276,31 +2431,20 @@
         return Math.random() < 0.5 ? [a, b] : [b, a];
       };
       const used = new Set();
-      const [m1, m2] = pickPair("MID", used);
-      const [a1, a2] = pickPair("ATT", used);
-      const [d1, d2] = pickPair("DEF", used);
-      const flexPos = ["ATT", "MID", "DEF"][Math.floor(Math.random() * 3)];
-      const [f1, f2] = pickPair(flexPos, used);
+      const [m1, m2] = pickPair("MID", used), [a1, a2] = pickPair("ATT", used), [d1, d2] = pickPair("DEF", used);
+      const [f1, f2] = pickPair(["ATT", "MID", "DEF"][Math.floor(Math.random() * 3)], used);
       const [g1, g2] = pickPair("GK", used);
-      return {
-        p1: { active: m1.id, bench: [a1.id, d1.id, f1.id], gk: g1.id },
-        p2: { active: m2.id, bench: [a2.id, d2.id, f2.id], gk: g2.id },
-      };
+      return { p1: { active: m1.id, bench: [a1.id, d1.id, f1.id], gk: g1.id }, p2: { active: m2.id, bench: [a2.id, d2.id, f2.id], gk: g2.id } };
     }
 
-    const GOALS_TO_WIN = 3;
-    const MAX_HP = 3;
-    let game = null;
-    let aiTimer = null;
-    let animRolling = false;
+    const GOALS_TO_WIN = 3, MAX_HP = 3;
+    let game = null, aiTimer = null, animRolling = false;
     function d6() { return Math.floor(Math.random() * 6) + 1; }
 
     function createDiceTeam(name, dealt) {
-      const hp = {};
-      [dealt.active, ...dealt.bench].forEach((id) => { hp[id] = MAX_HP; });
-      return { name, score: 0, activeId: dealt.active, benchIds: [...dealt.bench], gkId: dealt.gk, hp, shield: 0, assist: 0, shots: 0, saves: 0 };
+      const hp = {}; [dealt.active, ...dealt.bench].forEach((id) => { hp[id] = MAX_HP; });
+      return { name, score: 0, activeId: dealt.active, benchIds: [...dealt.bench], gkId: dealt.gk, hp, shield: 0, assist: 0, freshSub: 0, shots: 0, saves: 0 };
     }
-
     function createDiceMatch(mode, p1Name, p2Name) {
       const dealt = deal5CardSquads();
       return {
@@ -2316,14 +2460,16 @@
     function advanceBall(state, side, steps = 1) { state.ballPos = clamp(state.ballPos + (side === "p1" ? 1 : -1) * steps, -1, 1); }
 
     function computeCombo(dice) {
-      const counts = {};
-      dice.forEach((d) => { counts[d.val] = (counts[d.val] || 0) + 1; });
+      const counts = {}; dice.forEach((d) => { counts[d.val] = (counts[d.val] || 0) + 1; });
       const m = Math.max(...Object.values(counts));
-      return m >= 3 ? { bonus: 4, label: "TRIPLES +4" } : m === 2 ? { bonus: 2, label: "DOUBLES +2" } : { bonus: 0, label: "" };
+      const hasSix = dice.some((d) => d.val === 6);
+      if (m >= 3) return { bonus: 4, label: "TRIPLES +4" };
+      if (m === 2) return { bonus: 2, label: "DOUBLES +2" };
+      if (hasSix) return { bonus: 1, label: "GOLD 6 +1" };
+      return { bonus: 0, label: "" };
     }
 
     function availableDiceIndices(state) { return state.dice.map((d, i) => (!d.spent ? i : -1)).filter((i) => i >= 0); }
-
     function spendDice(state, count, preferLowest = false) {
       const avail = availableDiceIndices(state);
       if (avail.length < count) return null;
@@ -2342,14 +2488,14 @@
         else team.hp[team.activeId] = 1;
       }
       team.shield = 0;
+      team.freshSub = 0;
     }
 
     window.rollDicePool = function (isReroll = false) {
       if (!game) return;
       if (!isReroll && game.phase !== "roll") return;
       if (isReroll && (game.phase !== "action" || game.rerollsLeft <= 0)) return;
-      playSfx("dice");
-      animRolling = true;
+      playSfx("dice"); animRolling = true;
       if (!isReroll) {
         game.dice = [{ val: d6(), locked: false, spent: false }, { val: d6(), locked: false, spent: false }, { val: d6(), locked: false, spent: false }];
         game.phase = "action";
@@ -2371,49 +2517,44 @@
     };
 
     window.subFromBench = function (benchIndex) {
-      if (!game || game.phase !== "action") return;
-      if (game.mode === "ai" && game.turnSide === "p2") return;
+      if (!game || game.phase !== "action" || (game.mode === "ai" && game.turnSide === "p2")) return;
       executeSub(game, game.turnSide, benchIndex);
     };
 
     function executeSub(state, side, benchIndex) {
-      const team = state[side];
-      const targetId = team.benchIds[benchIndex];
+      const team = state[side], targetId = team.benchIds[benchIndex];
       if (!targetId || (team.hp[targetId] ?? 0) <= 0) return;
       if ((team.hp[team.activeId] ?? MAX_HP) > 0 && !spendDice(state, 1, true)) return;
       const old = team.activeId; team.activeId = targetId; team.benchIds[benchIndex] = old;
+      team.freshSub = 2;
       state.rerollsLeft = 0; playSfx("sub");
+      spawnCallout("diceTabletop", "SUPER SUB +2", "gold");
       if (availableDiceIndices(state).length === 0) finishDiceTurn(state);
       else renderDiceGame();
     }
 
     window.playActiveMove = function (moveIdx) {
-      if (!game || game.phase !== "action") return;
-      if (game.mode === "ai" && game.turnSide === "p2") return;
+      if (!game || game.phase !== "action" || (game.mode === "ai" && game.turnSide === "p2")) return;
       executeActiveMove(game, game.turnSide, moveIdx);
     };
 
     function executeActiveMove(state, side, moveIdx) {
       const me = state[side], oppSide = getOpp(side), opp = state[oppSide];
       const myCard = PLAYER_MAP.get(me.activeId), oppCard = PLAYER_MAP.get(opp.activeId), oppGk = PLAYER_MAP.get(opp.gkId);
-      const move = myCard.moves[moveIdx];
-      if (!move) return;
-      const spentVals = spendDice(state, move.cost, false);
-      if (!spentVals) return;
+      const move = myCard.moves[moveIdx]; if (!move) return;
+      const spentVals = spendDice(state, move.cost, false); if (!spentVals) return;
 
       state.rerollsLeft = 0; state.lungeSide = side;
-      const myBall = getMyBallPos(state, side);
-      const crit = state.comboBonus; state.comboBonus = 0;
+      const myBall = getMyBallPos(state, side), crit = state.comboBonus; state.comboBonus = 0;
+      const subBonus = me.freshSub || 0; me.freshSub = 0;
 
       const fireShot = (isTwoDie) => {
         me.shots += 1;
-        const boxBonus = myBall === 1 ? 2 : 0;
-        const assistBonus = me.assist; me.assist = 0;
-        const attTotal = spentVals.reduce((s, v) => s + v, 0) + myCard.atk + boxBonus + assistBonus + crit;
+        const boxBonus = myBall === 1 ? 2 : 0, assistBonus = me.assist; me.assist = 0;
+        const attTotal = spentVals.reduce((s, v) => s + v, 0) + myCard.atk + boxBonus + assistBonus + crit + subBonus;
         const gkDice = isTwoDie ? [d6(), d6()] : [d6()];
         const defTotal = gkDice.reduce((s, v) => s + v, 0) + oppGk.sav + opp.shield;
         const isGoal = attTotal > defTotal;
-
         if (isGoal) { me.score += 1; state.ballPos = 0; opp.shield = 0; playSfx("goal"); showGoalBanner(myCard.name); }
         else { opp.saves += 1; state.ballPos = 0; playSfx("save"); }
 
@@ -2423,16 +2564,15 @@
           tone: isGoal ? "goal" : "lose",
           desc: isGoal ? `${myCard.name} beats ${oppGk.name} into the corner!` : `${oppGk.name} dives across to push ${myCard.name}'s shot away.`,
           attDice: spentVals, defDice: gkDice, attTotal, defTotal,
-          attLabel: `${shortName(myCard.name)} +${myCard.atk}${boxBonus ? " Box" : ""}${assistBonus ? " Ast" : ""}${crit ? " Crit" : ""}`,
+          attLabel: `${shortName(myCard.name)} +${myCard.atk}${boxBonus ? " Box" : ""}${assistBonus ? " Ast" : ""}${subBonus ? " Sub" : ""}${crit ? " Crit" : ""}`,
           defLabel: `${shortName(oppGk.name)} +${oppGk.sav}${opp.shield ? ` +${opp.shield} Shd` : ""}`,
           isGoal, endsTurn: true,
         };
-        renderDiceGame();
-        spawnParticles("diceTabletop", isGoal);
+        renderDiceGame(); spawnParticles("diceTabletop", isGoal);
       };
 
       const outfieldDuel = (extraAtk = 0, onWin = null) => {
-        const attTotal = spentVals.reduce((s, v) => s + v, 0) + (myCard.pos === "DEF" ? myCard.defBonus : myCard.atk) + extraAtk + crit;
+        const attTotal = spentVals.reduce((s, v) => s + v, 0) + (myCard.pos === "DEF" ? myCard.defBonus : myCard.atk) + extraAtk + crit + subBonus;
         const oppDice = move.cost === 2 ? [d6(), d6()] : [d6()];
         const defTotal = oppDice.reduce((s, v) => s + v, 0) + oppCard.defBonus + opp.shield;
         const won = attTotal >= defTotal;
@@ -2445,12 +2585,11 @@
           tone: won ? "win" : "lose",
           desc: won ? `${myCard.name} beats ${oppCard.name}! ${getMyBallPos(state, side) === 1 ? "Ball enters Shooting Range!" : "Ball moves upfield."}` : `${oppCard.name} holds firm against ${myCard.name}.`,
           attDice: spentVals, defDice: oppDice, attTotal, defTotal,
-          attLabel: `${shortName(myCard.name)} +${myCard.pos === "DEF" ? myCard.defBonus : myCard.atk}${crit ? " Crit" : ""}`,
+          attLabel: `${shortName(myCard.name)} +${myCard.pos === "DEF" ? myCard.defBonus : myCard.atk}${subBonus ? " Sub" : ""}${crit ? " Crit" : ""}`,
           defLabel: `${shortName(oppCard.name)} +${oppCard.defBonus}${opp.shield ? ` +${opp.shield} Shd` : ""}`,
           isGoal: false, endsTurn: availableDiceIndices(state).length === 0,
         };
-        renderDiceGame();
-        spawnParticles("diceTabletop", false);
+        renderDiceGame(); spawnParticles("diceTabletop", false);
       };
 
       if (move.kind === "att_quick") { myBall === 1 ? fireShot(false) : outfieldDuel(1); }
@@ -2468,8 +2607,7 @@
       if (!game || game.phase !== "action" || (game.mode === "ai" && game.turnSide === "p2")) return;
       const u = availableDiceIndices(game).length;
       if (u > 0) { game[game.turnSide].shield = clamp(game[game.turnSide].shield + u, 0, 5); game.dice.forEach((d) => { d.spent = true; }); }
-      playSfx("tap");
-      finishDiceTurn(game);
+      playSfx("tap"); finishDiceTurn(game);
     };
 
     window.continueClash = function () {
@@ -2478,17 +2616,12 @@
       if (game.p1.score >= GOALS_TO_WIN || game.p2.score >= GOALS_TO_WIN) {
         game.status = "finished"; game.phase = "finished";
         game.winnerSide = game.p1.score >= GOALS_TO_WIN ? "p1" : "p2";
-        renderDiceGame();
-        openDiceEndModal();
-        return;
+        renderDiceGame(); openDiceEndModal(); return;
       }
       const shouldEnd = game.clash?.endsTurn || availableDiceIndices(game).length === 0;
       game.clash = null; game.lungeSide = null;
       if (shouldEnd) finishDiceTurn(game);
-      else {
-        game.phase = "action"; renderDiceGame();
-        if (game.mode === "ai" && game.turnSide === "p2") runDiceAiStep();
-      }
+      else { game.phase = "action"; renderDiceGame(); if (game.mode === "ai" && game.turnSide === "p2") runDiceAiStep(); }
     };
 
     function finishDiceTurn(state) {
@@ -2507,9 +2640,9 @@
       if (!game || game.status !== "playing" || game.mode !== "ai" || game.turnSide !== "p2") return;
       clearTimeout(aiTimer);
       if (game.phase === "roll") { rollDicePool(false); aiTimer = setTimeout(() => runDiceAiStep(), 650); return; }
-      if (game.phase === "clash") { aiTimer = setTimeout(() => continueClash(), 1150); return; }
+      if (game.phase === "clash") { aiTimer = setTimeout(() => continueClash(), 1100); return; }
       if (game.phase === "action") {
-        if (game.rerollsLeft > 0 && game.comboBonus === 0 && game.difficulty !== "club" && game.dice.some((d) => d.val <= 3)) {
+        if (game.rerollsLeft > 0 && game.comboBonus < 2 && game.difficulty !== "club" && game.dice.some((d) => d.val <= 3)) {
           game.dice.forEach((d) => { d.locked = d.val >= 4; });
           rollDicePool(true); aiTimer = setTimeout(() => runDiceAiStep(), 650); return;
         }
@@ -2522,8 +2655,8 @@
           const i = ai.benchIds.findIndex((id) => PLAYER_MAP.get(id).pos === "DEF" && (ai.hp[id] ?? 0) > 0);
           if (i >= 0) { executeSub(game, "p2", i); if (game.turnSide === "p2" && game.phase === "action") aiTimer = setTimeout(() => runDiceAiStep(), 550); return; }
         }
-        if (avail >= 2 && (myBall >= 0 || active.pos === "DEF")) { executeActiveMove(game, "p2", 1); aiTimer = setTimeout(() => runDiceAiStep(), 1150); }
-        else if (avail >= 1) { executeActiveMove(game, "p2", 0); aiTimer = setTimeout(() => runDiceAiStep(), 1150); }
+        if (avail >= 2 && (myBall >= 0 || active.pos === "DEF")) { executeActiveMove(game, "p2", 1); aiTimer = setTimeout(() => runDiceAiStep(), 1100); }
+        else if (avail >= 1) { executeActiveMove(game, "p2", 0); aiTimer = setTimeout(() => runDiceAiStep(), 1100); }
         else finishDiceTurn(game);
       }
     }
@@ -2538,16 +2671,18 @@
       return `
         <div class="tcg-card active-wide ${tier} ${opts.lunge || ""}" onclick="inspectCard('${p.id}')" style="cursor:pointer;">
           <div class="tcg-inner">
+            <div class="tcg-holo" aria-hidden="true"></div>
             <div class="act-portrait">
-              <div class="svg-fb" style="opacity:${cached ? "0.08" : "1"}">${getKitSVG(p)}</div>
+              <div class="svg-fb" style="opacity:${cached ? "0.08" : "1"}">${getDetailedKitSVG(p)}</div>
               <img data-player-img="${p.id}" src="${cached ? escapeHtml(cached) : ""}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer" style="opacity:${cached ? "1" : "0"}" data-fade-on-error="1" />
             </div>
             <div class="act-info">
-              <div class="act-top-line"><span class="act-ovr">${p.ovr}</span><span class="act-pos">${p.pos}</span><span class="act-name">${escapeHtml(p.name)}</span></div>
+              <div class="act-top-line"><span class="act-ovr">${p.ovr}</span><span class="p-pos-pill ${p.pos}">${p.pos}</span><span class="act-name">${escapeHtml(p.name)}</span></div>
               <div class="act-sub"><span>${p.nat} · ${p.club}</span><span class="hp-pips">${hpPips}</span></div>
             </div>
             <div class="act-badges">
               <span class="stat-pill">ATK +${p.atk} · DEF +${p.defBonus}</span>
+              ${team.freshSub > 0 ? `<span class="shield-pill" style="background:rgba(223,179,72,0.22);border-color:rgba(223,179,72,0.55);color:var(--gold-hi);">SUPER SUB +${team.freshSub}</span>` : ""}
               ${team.shield > 0 ? `<span class="shield-pill">SHIELD +${team.shield}</span>` : ""}
             </div>
           </div>
@@ -2561,10 +2696,10 @@
       const cached = imageCache.get(p.id);
       const tier = p.ovr >= 92 ? "tier-icon" : p.ovr >= 89 ? "tier-star" : "tier-pro";
       if (p.pos === "GK") {
-        return `<button type="button" class="bench-card gk-slot ${tier}" onclick="inspectCard('${p.id}')"><div class="bc-top"><span class="bc-pos">GK</span><span>${p.ovr}</span></div><div class="bc-art"><div class="svg-fb" style="opacity:${cached ? "0.08" : "1"}">${getKitSVG(p)}</div><img data-player-img="${p.id}" src="${cached ? escapeHtml(cached) : ""}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer" style="opacity:${cached ? "1" : "0"}" data-fade-on-error="1" /></div><div class="bc-name">${escapeHtml(shortName(p.name))}</div><div class="bc-stat">SAV +${p.sav}</div></button>`;
+        return `<button type="button" class="bench-card gk-slot ${tier}" onclick="inspectCard('${p.id}')"><div class="bc-top"><span class="bc-pos">GK</span><span>${p.ovr}</span></div><div class="bc-art"><div class="svg-fb" style="opacity:${cached ? "0.08" : "1"}">${getDetailedKitSVG(p)}</div><img data-player-img="${p.id}" src="${cached ? escapeHtml(cached) : ""}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer" style="opacity:${cached ? "1" : "0"}" data-fade-on-error="1" /></div><div class="bc-name">${escapeHtml(shortName(p.name))}</div><div class="bc-stat">SAV +${p.sav}</div></button>`;
       }
       const hp = team.hp[playerId] ?? MAX_HP, ko = hp <= 0, clickable = canSub && !ko;
-      return `<button type="button" class="bench-card ${tier} ${clickable ? "sub-ready" : ""} ${ko ? "ko" : ""}" ${clickable ? `onclick="subFromBench(${benchIdx})"` : `onclick="inspectCard('${p.id}')"`}><div class="bc-top"><span class="bc-pos">${p.pos}</span><span>${p.ovr}</span></div><div class="bc-art"><div class="svg-fb" style="opacity:${cached ? "0.08" : "1"}">${getKitSVG(p)}</div><img data-player-img="${p.id}" src="${cached ? escapeHtml(cached) : ""}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer" style="opacity:${cached ? "1" : "0"}" data-fade-on-error="1" /></div><div class="bc-name">${escapeHtml(shortName(p.name))}</div><div class="bc-stat">${p.pos === "DEF" ? `DEF +${p.defBonus}` : `ATK +${p.atk}`} · ${hp}/3</div></button>`;
+      return `<button type="button" class="bench-card ${tier} ${clickable ? "sub-ready" : ""} ${ko ? "ko" : ""}" ${clickable ? `onclick="subFromBench(${benchIdx})"` : `onclick="inspectCard('${p.id}')"`}><div class="bc-top"><span class="bc-pos">${p.pos}</span><span>${p.ovr}</span></div><div class="bc-art"><div class="svg-fb" style="opacity:${cached ? "0.08" : "1"}">${getDetailedKitSVG(p)}</div><img data-player-img="${p.id}" src="${cached ? escapeHtml(cached) : ""}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer" style="opacity:${cached ? "1" : "0"}" data-fade-on-error="1" /></div><div class="bc-name">${escapeHtml(shortName(p.name))}</div><div class="bc-stat">${p.pos === "DEF" ? `DEF +${p.defBonus}` : `ATK +${p.atk}`} · ${hp}/3</div></button>`;
     }
 
     function renderDiceGame() {
@@ -2598,7 +2733,7 @@
       const tray = document.getElementById("diceTray");
       if (game.phase === "clash" && game.clash) {
         const c = game.clash;
-        tray.innerHTML = `<div class="clash-banner"><div class="clash-title ${c.tone}">${c.headline}</div><div class="dice-row" style="gap:8px; min-height:56px;">${c.attDice.map((v, i) => renderDieHTML(v, i)).join("")}<span style="font-family:var(--font-display); font-size:20px; color:var(--ink-dim);">VS</span>${c.defDice.map((v, i) => renderDieHTML(v, i, { isOpp: true })).join("")}</div><div class="clash-math"><span>${escapeHtml(c.attLabel)}: <strong>${c.attTotal}</strong></span><span>·</span><span>${escapeHtml(c.defLabel)}: <strong>${c.defTotal}</strong></span></div><div style="font-size:11.5px; color:var(--ink-muted);">${escapeHtml(c.desc)}</div>${(game.mode === "local" || game.turnSide === "p1") ? `<button type="button" class="tray-btn gold" style="width:100%; max-width:220px; margin-top:2px;" onclick="continueClash()">Continue</button>` : ""}</div>`;
+        tray.innerHTML = `<div class="clash-banner"><div class="clash-title ${c.tone}">${c.headline}</div><div class="dice-row" style="gap:8px; min-height:56px;">${c.attDice.map((v, i) => renderDieHTML(v, i)).join("")}<span style="font-family:var(--font-display); font-size:20px; color:var(--ink-dim);">VS</span>${c.defDice.map((v, i) => renderDieHTML(v, i, { isOpp: true })).join("")}</div><div class="clash-math"><span>${escapeHtml(c.attLabel)}: <strong>${c.attTotal}</strong></span><span>·</span><span>${escapeHtml(c.defLabel)}: <strong>${c.defTotal}</strong></span></div><div style="font-size:11.5px; color:var(--ink-soft);">${escapeHtml(c.desc)}</div>${(game.mode === "local" || game.turnSide === "p1") ? `<button type="button" class="tray-btn gold" style="width:100%; max-width:220px; margin-top:2px;" onclick="continueClash()">Continue</button>` : ""}</div>`;
       } else if (game.phase === "roll") {
         tray.innerHTML = `<div class="tray-head"><span>${isMyTurn ? "START YOUR TURN" : `${opp.name.toUpperCase()} ROLLING…`}</span><span>3 TACTICAL DICE</span></div><div class="dice-row">${[6, 5, 4].map((v, i) => renderDieHTML(v, i, { spent: true })).join("")}</div><div class="tray-controls">${isMyTurn ? `<button type="button" class="btn btn-gold" style="padding:10px 26px; font-size:20px;" onclick="rollDicePool(false)">Roll 3 Dice</button>` : `<span style="font-family:var(--font-mono); font-size:11px; color:var(--ink-dim);">AI rolling dice…</span>`}</div>`;
       } else {
@@ -2617,7 +2752,8 @@
         const willShoot = (m.kind === "att_quick" && myBall === 1) || (m.kind === "att_power" && myBall >= 0) || (m.kind === "mid_blitz" && myBall === 1);
         const topSum = enough ? availDice.slice(0, m.cost).reduce((s, v) => s + v, 0) : null;
         const bonus = activeCard.pos === "DEF" ? activeCard.defBonus : activeCard.atk;
-        const totalHint = topSum !== null ? (willShoot ? `SHOT: ${topSum + bonus + (myBall === 1 ? 2 : 0) + me.assist + game.comboBonus} vs GK` : `DUEL: ${topSum + bonus + game.comboBonus}`) : `Needs ${m.cost} ${m.cost === 1 ? "Die" : "Dice"}`;
+        const subB = me.freshSub || 0;
+        const totalHint = topSum !== null ? (willShoot ? `SHOT: ${topSum + bonus + (myBall === 1 ? 2 : 0) + me.assist + subB + game.comboBonus} vs GK` : `DUEL: ${topSum + bonus + subB + game.comboBonus}`) : `Needs ${m.cost} ${m.cost === 1 ? "Die" : "Dice"}`;
         return `<button type="button" class="move-tile ${m.cost === 2 ? "special" : ""} ${willShoot && enough ? "can-shoot" : ""}" ${!enough ? "disabled" : ""} onclick="playActiveMove(${idx})"><div class="mt-head"><span class="mt-name">${willShoot ? "SHOT · " : ""}${m.name}</span><span class="dice-cost">${Array.from({ length: m.cost }, () => `<i class="dcube"></i>`).join("")}</span></div><div class="mt-desc">${m.desc}</div><div class="mt-pwr">${totalHint}</div></button>`;
       }).join("");
 
@@ -2650,9 +2786,9 @@
       activeMode = mode;
       document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
       document.getElementById("handSizeRow").classList.toggle("hidden", mode !== "statclash");
-      document.getElementById("lobbyModeHint").innerHTML = mode === "statclash"
-        ? `<strong>Stat Clash:</strong> Random attribute each round (PAC, DRI, PAS, SHO, PHY, or DEF). Higher card wins and benches the loser's card. Most cards left in hand wins!`
-        : `<strong>Dice Match:</strong> Roll 3 tactical dice with 1 free re-roll, fire your Active player's moves, sub fresh players from your bench, and be first to 3 goals!`;
+      document.getElementById("lobbyWheelStrip").innerHTML = mode === "statclash"
+        ? `<span><strong>TYPE EDGE:</strong> ATT &gt; MID &gt; DEF &gt; ATT (+3)</span><span><strong>2x BOOST (+5)</strong></span>`
+        : `<span><strong>GOLD 6:</strong> +1 · <strong>SUPER SUB:</strong> +2</span><span><strong>FIRST TO 3 GOALS</strong></span>`;
       playSfx("tap");
     };
 
@@ -2670,18 +2806,15 @@
 
     window.startMatch = function (playMode) {
       if (document.activeElement?.blur) document.activeElement.blur();
-      clearTimeout(aiTimer);
-      clearInterval(scSpinTimer);
+      clearTimeout(aiTimer); clearInterval(scSpinTimer);
       playSfx("whistle");
       const p1Name = document.getElementById("clubNameInput").value.trim() || "FC United";
       const p2Name = playMode === "ai" ? "Rival AI" : "Player 2";
-
       document.getElementById("lobbyView").classList.add("hidden");
       window.scrollTo(0, 0);
 
       if (activeMode === "statclash") {
-        game = null;
-        scSelectedId = null;
+        game = null; scSelectedId = null; scBoostArmed = false;
         scGame = createStatClash(playMode, p1Name, p2Name);
         [...scGame.p1.hand, ...scGame.p2.hand].forEach(queuePlayerImage);
         document.getElementById("diceGameView").classList.add("hidden");
@@ -2702,8 +2835,8 @@
       const p = PLAYER_MAP.get(playerId); if (!p) return;
       playSfx("tap");
       const extra = p.pos === "GK"
-        ? `<div style="font-size:12px; color:var(--ink-muted);">Goalkeeper · Adds <strong style="color:var(--gold-hi);">+${p.sav}</strong> to Save Dice.</div>`
-        : p.moves.map((m) => `<div style="font-size:12px; color:var(--ink-muted);"><strong style="color:var(--ink);">${m.name} (${m.cost} Die):</strong> ${m.desc}</div>`).join("");
+        ? `<div style="font-size:12px; color:var(--ink-soft);">Goalkeeper · Adds <strong style="color:var(--gold-hi);">+${p.sav}</strong> to Save Dice.</div>`
+        : p.moves.map((m) => `<div style="font-size:12px; color:var(--ink-soft);"><strong style="color:var(--ink);">${m.name} (${m.cost} Die):</strong> ${m.desc}</div>`).join("");
       document.getElementById("scoutBody").innerHTML = `${renderFullTcgCardHTML(p.id)}${extra}`;
       document.getElementById("scoutDialog").showModal();
     };
@@ -2718,20 +2851,18 @@
 
     window.dismissPass = function () {
       document.getElementById("passDialog").close();
-      if (scGame) renderStatClash();
-      else if (game) renderDiceGame();
+      if (scGame) renderStatClash(); else if (game) renderDiceGame();
     };
     window.openRules = () => document.getElementById("rulesDialog").showModal();
     window.openExitConfirm = () => document.getElementById("exitDialog").showModal();
     window.rematch = function () {
       document.getElementById("endDialog").close();
-      const pm = scGame ? scGame.playMode : game ? game.mode : "ai";
-      startMatch(pm);
+      startMatch(scGame ? scGame.playMode : game ? game.mode : "ai");
     };
 
     window.exitToLobby = function () {
       clearTimeout(aiTimer); clearInterval(scSpinTimer);
-      game = null; scGame = null; scSelectedId = null;
+      game = null; scGame = null; scSelectedId = null; scBoostArmed = false;
       ["exitDialog", "endDialog", "passDialog", "scoutDialog", "benchedDialog"].forEach((id) => {
         const d = document.getElementById(id); if (d?.open) d.close();
       });
@@ -2752,7 +2883,7 @@
 
     function initLobby() {
       syncSoundIcons();
-      document.getElementById("lobbyRosterBadge").textContent = `${PLAYERS_DB.length} Legends & Stars · 2 Card Modes`;
+      document.getElementById("lobbyRosterBadge").textContent = `${PLAYERS_DB.length} STARS & LEGENDS`;
       const picks = [{ id: "pele", cls: "l" }, { id: "mbappe", cls: "c" }, { id: "maldini", cls: "r" }];
       document.getElementById("lobbyShowcase").innerHTML = picks
         .map((it) => `<div class="fan-slot ${it.cls}">${renderFullTcgCardHTML(it.id)}</div>`).join("");
