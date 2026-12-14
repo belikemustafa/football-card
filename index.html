@@ -589,17 +589,17 @@
         linear-gradient(122deg, transparent 22%, rgba(255, 255, 255, 0.14) 44%, rgba(250, 224, 146, 0.18) 52%, transparent 66%);
     }
 
-    /* Compact Minimalist Hand Card Variant (Clean Scannable Fan!) */
-    .tcg-card.hand-mini .tcg-inner { padding: 6px 6px 7px; }
-    .tcg-card.hand-mini .p-art-box { height: 66px; margin-top: 2px; }
-    .tcg-card.hand-mini .p-name { font-size: 14.5px; }
+    /* Compact Hand Card Variant (Clean Header + 1-Word Skill + Full 6-Stat Grid!) */
+    .tcg-card.hand-mini .tcg-inner { padding: 5px 5px 6px; }
+    .tcg-card.hand-mini .p-art-box { height: 48px; margin-top: 1px; }
+    .tcg-card.hand-mini .p-name { font-size: 13.5px; }
     .tcg-card.hand-mini .p-ab-chip {
-      margin: 4px auto 0;
-      padding: 2px 6px;
+      margin: 3px auto 0;
+      padding: 1.5px 6px;
       border-radius: 4px;
       background: rgba(0, 0, 0, 0.28);
       font-family: var(--font-mono);
-      font-size: 7.5px;
+      font-size: 7.2px;
       font-weight: 800;
       letter-spacing: 0.06em;
       color: var(--gold-hi);
@@ -609,14 +609,10 @@
       background: rgba(26, 20, 8, 0.14);
       color: #5a3504;
     }
-    .tcg-card.hand-mini .sc-hot-pill {
-      margin: 5px 0 0;
-      width: 100%;
-      justify-content: center;
-      padding: 4px 6px;
-      font-size: 12px;
-      letter-spacing: 0.06em;
-    }
+    .tcg-card.hand-mini .attr6-grid { margin-top: 3px; padding-top: 3px; gap: 2px; }
+    .tcg-card.hand-mini .a6 { padding: 1.5px 1px; }
+    .tcg-card.hand-mini .a6 .al { font-size: 6.2px; }
+    .tcg-card.hand-mini .a6 .av { font-size: 9.8px; }
 
     /* Staggered Card Deal-In Animation */
     .sc-hand-card.deal-in {
@@ -1356,67 +1352,34 @@
     .rule-row p { margin: 0; font-size: 12px; color: var(--ink-soft); }
     .benched-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; justify-items: center; }
 
-    /* Hero single-stat pill shown on Arena cards on mobile (hidden on desktop where 6-stat grid shows) */
-    .sc-arena-hero-stat { display: none; }
-
     /* =========================================================================
-       MOBILE MINIMALIST MODE (<= 539px): HIDE VERBOSE DETAILS, LET CARDS SHINE!
+       MOBILE MINIMALIST CHROME (<= 539px): CLEAN UI, FULL 6-STAT CARDS ALWAYS!
     ========================================================================= */
     @media (max-width: 539px) {
-      /* Lobby: Pure hero pitch, iconic clean cards, zero secondary copy */
+      /* Lobby: Pure hero pitch & instant PLAY NOW, full 6-stat collectible hero cards */
       .lobby-tagline, .fan-hint { display: none; }
-      .lobby-fan .tcg-card .p-meta-right,
-      .lobby-fan .tcg-card .p-ability-box,
-      .lobby-fan .tcg-card .attr6-grid { display: none; }
-      .lobby-fan .tcg-card .p-art-box { height: 108px; margin-top: 4px; }
-      .lobby-fan .tcg-card .p-name { font-size: 18px; }
-      .lobby-fan .tcg-card .tcg-inner { padding: 8px 8px 10px; }
+      .lobby-fan .tcg-card .p-meta-right { display: none; }
+      .lobby-fan .tcg-card .p-ability-box { margin: 3px 2px 0; padding: 2px 4px; }
+      .lobby-fan .tcg-card .p-ab-effect { display: none; }
+      .lobby-fan .tcg-card .p-art-box { height: 66px; }
 
-      /* Stat Clash: Minimalist attribute pill & ultra-clean arena cards */
+      /* Stat Clash: Minimalist attribute pill, full 6-stat arena & hand cards */
       .sc-attr-kicker, .sc-wheel-mini { display: none !important; }
       .sc-attr-banner { margin: 4px 16px 0; padding: 6px 16px; }
       .sc-attr-name { font-size: 25px; }
 
-      .sc-duel-row .tcg-card .p-meta-right,
-      .sc-duel-row .tcg-card .p-ab-effect,
-      .sc-duel-row .tcg-card .attr6-grid { display: none; }
-      .sc-duel-row .tcg-card .p-art-box { height: 92px; margin-top: 2px; }
-      .sc-duel-row .tcg-card .p-ability-box { margin: 5px 6px 0; padding: 3px 6px; }
-      .sc-duel-row .tcg-card .p-ab-title { font-size: 8.5px; }
-      .sc-duel-row .tcg-card .sc-arena-hero-stat {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        width: 100%;
-        margin-top: 6px;
-        padding: 5px 8px;
-        border-radius: 6px;
-        background: #0a0f0c;
-        border: 1.5px solid var(--gold-hi);
-        color: var(--gold-hi);
-        font-family: var(--font-mono);
-        font-size: 13.5px;
-        font-weight: 800;
-        letter-spacing: 0.08em;
-        box-shadow: 0 0 12px rgba(223, 179, 72, 0.28);
-        position: relative;
-        z-index: 4;
-      }
+      .sc-duel-row .tcg-card .p-meta-right { display: none; }
+      .sc-duel-row .tcg-card .p-art-box { height: 64px; }
 
       /* Hide verbose paragraph note on mobile reveal — score + stamp + chips say it all */
       .sc-result-note { display: none; }
       .sc-bonuses-strip { max-width: 340px; }
 
-      /* Minimalist Hand Rail Cards: OVR + POS + Kit + Name + Challenged Stat ONLY */
-      .sc-hand-card { flex: 0 0 100px; }
-      .sc-hand-card .tcg-card { width: 100px; }
-      .sc-hand-card .tcg-card.hand-mini .p-meta-right,
-      .sc-hand-card .tcg-card.hand-mini .p-ab-chip { display: none; }
-      .sc-hand-card .tcg-card.hand-mini .p-art-box { height: 64px; }
-      .sc-hand-card .tcg-card.hand-mini .p-ovr { font-size: 21px; }
-      .sc-hand-card .tcg-card.hand-mini .p-name { font-size: 13.5px; }
-      .sc-hand-card .tcg-card.hand-mini .sc-hot-pill { font-size: 11.5px; padding: 4px 5px; }
+      /* Hand Rail Cards: Clean top header + 1-word Ability + Full 6-Stat Matrix! */
+      .sc-hand-card { flex: 0 0 116px; }
+      .sc-hand-card .tcg-card { width: 116px; }
+      .sc-hand-card .tcg-card.hand-mini .p-meta-right { display: none; }
+      .sc-hand-card .tcg-card.hand-mini .p-ovr { font-size: 20px; }
       .sc-hand-section { padding: 4px 0 10px; }
       .sc-hand-head { padding: 0 12px 2px; }
       .sc-hand-rail { padding: 14px 12px 6px; gap: 7px; }
@@ -2363,28 +2326,23 @@
       const cached = imageCache.get(p.id);
       const tier = p.ovr >= 92 ? "tier-icon" : p.ovr >= 89 ? "tier-star" : "tier-pro";
       const stars = p.ovr >= 94 ? "★★★" : p.ovr >= 91 ? "★★" : "★";
-      const { hotAttr = null, extraClass = "", showHotPill = false, hotOverrideVal = null, showBenchedStamp = false, compactHand = false, arenaHero = false, inspectOnTap = false } = opts;
+      const { hotAttr = null, extraClass = "", showHotPill = false, hotOverrideVal = null, showBenchedStamp = false, compactHand = false, inspectOnTap = false } = opts;
 
       const hotObj = hotAttr ? ATTRS.find((a) => a.key === hotAttr) : null;
       const hotValDisplay = hotAttr ? (hotOverrideVal !== null ? hotOverrideVal : p[hotAttr]) : null;
       const hotPill = (showHotPill && hotObj && p.pos !== "GK")
         ? `<div class="sc-hot-pill">${hotObj.code} ${hotValDisplay}</div>`
         : "";
-      const arenaHeroStat = (arenaHero && hotObj && p.pos !== "GK")
-        ? `<div class="sc-arena-hero-stat">${hotObj.code} ${hotValDisplay}</div>`
-        : "";
 
-      const attrGrid = compactHand
-        ? ""
-        : (p.pos === "GK"
-          ? `<div style="margin-top:6px; font-family:var(--font-mono); font-size:11px; font-weight:800;">SAV +${p.sav}</div>`
-          : `<div class="attr6-grid">
-              ${ATTRS.map((a) => {
-                const isHot = hotAttr === a.key;
-                const val = (isHot && hotOverrideVal !== null) ? hotOverrideVal : p[a.key];
-                return `<div class="a6 ${isHot ? "hot" : ""}"><span class="al">${a.code}</span><span class="av">${val}</span></div>`;
-              }).join("")}
-            </div>`);
+      const attrGrid = p.pos === "GK"
+        ? `<div style="margin-top:6px; font-family:var(--font-mono); font-size:11px; font-weight:800;">SAV +${p.sav}</div>`
+        : `<div class="attr6-grid">
+            ${ATTRS.map((a) => {
+              const isHot = hotAttr === a.key;
+              const val = (isHot && hotOverrideVal !== null) ? hotOverrideVal : p[a.key];
+              return `<div class="a6 ${isHot ? "hot" : ""}"><span class="al">${a.code}</span><span class="av">${val}</span></div>`;
+            }).join("")}
+          </div>`;
 
       const abBox = p.ability
         ? (compactHand
@@ -2415,7 +2373,6 @@
             <div class="p-nameplate"><div class="p-name">${escapeHtml(p.name)}</div></div>
             ${abBox}
             ${hotPill}
-            ${arenaHeroStat}
             ${attrGrid}
             ${showBenchedStamp ? `<div class="benched-stamp">BENCHED</div>` : ""}
           </div>
@@ -2878,7 +2835,7 @@
         const picked = scSelectedId === id && scGame.phase === "pick";
         return `
           <button type="button" class="sc-hand-card ${picked ? "picked" : ""} ${doDeal ? "deal-in" : ""}" style="${doDeal ? `--deal-d:${idx * 45}ms;` : ""}" ${scGame.phase !== "pick" ? "disabled" : ""} onclick="scSelectHandCard('${id}')">
-            ${renderFullTcgCardHTML(id, { hotAttr: attr.key, showHotPill: true, compactHand: true })}
+            ${renderFullTcgCardHTML(id, { hotAttr: attr.key, compactHand: true })}
           </button>
         `;
       }).join("");
