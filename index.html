@@ -1356,6 +1356,79 @@
     .rule-row p { margin: 0; font-size: 12px; color: var(--ink-soft); }
     .benched-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; justify-items: center; }
 
+    /* Hero single-stat pill shown on Arena cards on mobile (hidden on desktop where 6-stat grid shows) */
+    .sc-arena-hero-stat { display: none; }
+
+    /* =========================================================================
+       MOBILE MINIMALIST MODE (<= 539px): HIDE VERBOSE DETAILS, LET CARDS SHINE!
+    ========================================================================= */
+    @media (max-width: 539px) {
+      /* Lobby: Pure hero pitch, iconic clean cards, zero secondary copy */
+      .lobby-tagline, .fan-hint { display: none; }
+      .lobby-fan .tcg-card .p-meta-right,
+      .lobby-fan .tcg-card .p-ability-box,
+      .lobby-fan .tcg-card .attr6-grid { display: none; }
+      .lobby-fan .tcg-card .p-art-box { height: 108px; margin-top: 4px; }
+      .lobby-fan .tcg-card .p-name { font-size: 18px; }
+      .lobby-fan .tcg-card .tcg-inner { padding: 8px 8px 10px; }
+
+      /* Stat Clash: Minimalist attribute pill & ultra-clean arena cards */
+      .sc-attr-kicker, .sc-wheel-mini { display: none !important; }
+      .sc-attr-banner { margin: 4px 16px 0; padding: 6px 16px; }
+      .sc-attr-name { font-size: 25px; }
+
+      .sc-duel-row .tcg-card .p-meta-right,
+      .sc-duel-row .tcg-card .p-ab-effect,
+      .sc-duel-row .tcg-card .attr6-grid { display: none; }
+      .sc-duel-row .tcg-card .p-art-box { height: 92px; margin-top: 2px; }
+      .sc-duel-row .tcg-card .p-ability-box { margin: 5px 6px 0; padding: 3px 6px; }
+      .sc-duel-row .tcg-card .p-ab-title { font-size: 8.5px; }
+      .sc-duel-row .tcg-card .sc-arena-hero-stat {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        width: 100%;
+        margin-top: 6px;
+        padding: 5px 8px;
+        border-radius: 6px;
+        background: #0a0f0c;
+        border: 1.5px solid var(--gold-hi);
+        color: var(--gold-hi);
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        box-shadow: 0 0 12px rgba(223, 179, 72, 0.28);
+        position: relative;
+        z-index: 4;
+      }
+
+      /* Hide verbose paragraph note on mobile reveal — score + stamp + chips say it all */
+      .sc-result-note { display: none; }
+      .sc-bonuses-strip { max-width: 340px; }
+
+      /* Minimalist Hand Rail Cards: OVR + POS + Kit + Name + Challenged Stat ONLY */
+      .sc-hand-card { flex: 0 0 100px; }
+      .sc-hand-card .tcg-card { width: 100px; }
+      .sc-hand-card .tcg-card.hand-mini .p-meta-right,
+      .sc-hand-card .tcg-card.hand-mini .p-ab-chip { display: none; }
+      .sc-hand-card .tcg-card.hand-mini .p-art-box { height: 64px; }
+      .sc-hand-card .tcg-card.hand-mini .p-ovr { font-size: 21px; }
+      .sc-hand-card .tcg-card.hand-mini .p-name { font-size: 13.5px; }
+      .sc-hand-card .tcg-card.hand-mini .sc-hot-pill { font-size: 11.5px; padding: 4px 5px; }
+      .sc-hand-section { padding: 4px 0 10px; }
+      .sc-hand-head { padding: 0 12px 2px; }
+      .sc-hand-rail { padding: 14px 12px 6px; gap: 7px; }
+
+      /* Dice Match: Clean arcade move tiles & uncluttered active cards */
+      .act-club-meta { display: none; }
+      .move-tile .mt-desc { display: none; }
+      .move-tile { padding: 10px 11px; gap: 6px; }
+      .mt-pwr { font-size: 12px; }
+      .opp-mini .pos { display: none; }
+    }
+
     @media (max-width: 768px), (pointer: coarse) { input { font-size: 16px !important; } }
     @media (prefers-reduced-motion: reduce) {
       .die-wrap.rolling .die-face, .lunge-up, .lunge-down, .stadium-frame.shake, .goal-box, .clash-banner, .sc-flip-in, .sc-slam-in,
@@ -2290,11 +2363,15 @@
       const cached = imageCache.get(p.id);
       const tier = p.ovr >= 92 ? "tier-icon" : p.ovr >= 89 ? "tier-star" : "tier-pro";
       const stars = p.ovr >= 94 ? "★★★" : p.ovr >= 91 ? "★★" : "★";
-      const { hotAttr = null, extraClass = "", showHotPill = false, hotOverrideVal = null, showBenchedStamp = false, compactHand = false } = opts;
+      const { hotAttr = null, extraClass = "", showHotPill = false, hotOverrideVal = null, showBenchedStamp = false, compactHand = false, arenaHero = false, inspectOnTap = false } = opts;
 
       const hotObj = hotAttr ? ATTRS.find((a) => a.key === hotAttr) : null;
+      const hotValDisplay = hotAttr ? (hotOverrideVal !== null ? hotOverrideVal : p[hotAttr]) : null;
       const hotPill = (showHotPill && hotObj && p.pos !== "GK")
-        ? `<div class="sc-hot-pill">${hotObj.code} ${hotOverrideVal !== null ? hotOverrideVal : p[hotAttr]}</div>`
+        ? `<div class="sc-hot-pill">${hotObj.code} ${hotValDisplay}</div>`
+        : "";
+      const arenaHeroStat = (arenaHero && hotObj && p.pos !== "GK")
+        ? `<div class="sc-arena-hero-stat">${hotObj.code} ${hotValDisplay}</div>`
         : "";
 
       const attrGrid = compactHand
@@ -2315,8 +2392,10 @@
           : `<div class="p-ability-box"><div class="p-ab-title">${p.ability.name}</div><div class="p-ab-effect">${p.ability.short}</div></div>`)
         : "";
 
+      const tapAttr = inspectOnTap ? `onclick="inspectCard('${p.id}')" style="cursor:pointer;" title="Tap to inspect full stats"` : "";
+
       return `
-        <div class="tcg-card portrait-size ${compactHand ? "hand-mini" : ""} ${tier} ${extraClass}">
+        <div class="tcg-card portrait-size ${compactHand ? "hand-mini" : ""} ${tier} ${extraClass}" ${tapAttr}>
           <div class="tcg-inner">
             <div class="tcg-holo" aria-hidden="true"></div>
             <div class="p-head">
@@ -2336,6 +2415,7 @@
             <div class="p-nameplate"><div class="p-name">${escapeHtml(p.name)}</div></div>
             ${abBox}
             ${hotPill}
+            ${arenaHeroStat}
             ${attrGrid}
             ${showBenchedStamp ? `<div class="benched-stamp">BENCHED</div>` : ""}
           </div>
@@ -2724,12 +2804,12 @@
         const iWon = res.winner === mySide, iLost = res.winner === oppSide;
 
         mySlot.innerHTML = renderFullTcgCardHTML(myCardId, {
-          hotAttr: res.attr.key, hotOverrideVal: myVal,
+          hotAttr: res.attr.key, hotOverrideVal: myVal, arenaHero: true, inspectOnTap: true,
           extraClass: iWon ? "sc-card-win" : iLost ? "sc-card-benched" : "",
           showBenchedStamp: iLost,
         });
         oppSlot.innerHTML = renderFullTcgCardHTML(oppCardId, {
-          hotAttr: res.attr.key, hotOverrideVal: oppVal,
+          hotAttr: res.attr.key, hotOverrideVal: oppVal, arenaHero: true, inspectOnTap: true,
           extraClass: `sc-flip-in ${iLost ? "sc-card-win" : iWon ? "sc-card-benched" : ""}`,
           showBenchedStamp: iWon,
         });
@@ -2759,7 +2839,7 @@
           ${chipsHtml}
           <div class="sc-result-note">${escapeHtml(res.note)}</div>
           <button type="button" class="btn btn-gold" style="width:100%; max-width:270px;" onclick="scNextRound()">
-            ${isDone ? "Final Result" : goingSD ? "Sudden Death Draw" : "Next Attribute Round"}
+            ${isDone ? "Final Result" : goingSD ? "Sudden Death" : "Next Round"}
           </button>
         `;
       } else {
@@ -2768,8 +2848,8 @@
         const selVal = selP ? selP[attr.key] + modTotal : null;
 
         mySlot.innerHTML = selP
-          ? renderFullTcgCardHTML(scSelectedId, { hotAttr: attr.key, hotOverrideVal: selVal, extraClass: "sc-slam-in" })
-          : `<div class="sc-empty-slot"><span>SELECT A CARD</span><span>FOR ${attr.code}</span></div>`;
+          ? renderFullTcgCardHTML(scSelectedId, { hotAttr: attr.key, hotOverrideVal: selVal, arenaHero: true, inspectOnTap: true, extraClass: "sc-slam-in" })
+          : `<div class="sc-empty-slot"><span>PICK A CARD</span><span>${attr.code}</span></div>`;
         if (selP) bindCardTilt(mySlot);
 
         oppSlot.innerHTML = `<div class="sc-card-back-lg"><span>PITCH CLASH</span><span style="font-family:var(--font-mono); font-size:9px; opacity:0.75;">FACE DOWN</span></div>`;
@@ -2790,9 +2870,7 @@
         `;
       }
 
-      document.getElementById("scHandTitle").textContent = scGame.phase === "pick"
-        ? `${me.name.toUpperCase()} · ${me.hand.length} LEFT · TAP FOR ${attr.code}`
-        : `${me.name.toUpperCase()} · ${me.hand.length} CARDS LEFT`;
+      document.getElementById("scHandTitle").textContent = `${me.hand.length} CARDS LEFT`;
 
       const doDeal = scNeedsDealAnim;
       scNeedsDealAnim = false;
@@ -3076,7 +3154,7 @@
             </div>
             <div class="act-info">
               <div class="act-top-line"><span class="act-ovr">${p.ovr}</span><span class="p-pos-pill ${p.pos}">${p.pos}</span><span class="act-name">${escapeHtml(p.name)}</span></div>
-              <div class="act-sub"><span>${p.nat} · ${p.club}</span><span class="hp-pips">${hpPips}</span></div>
+              <div class="act-sub"><span class="act-club-meta">${p.nat} · ${p.club}</span><span class="hp-pips">${hpPips}</span></div>
             </div>
             <div class="act-badges">
               <span class="stat-pill">ATK +${p.atk} · DEF +${p.defBonus}</span>
@@ -3269,7 +3347,7 @@
       playSfx("tap");
       const extra = p.pos === "GK"
         ? `<div style="font-size:12px; color:var(--ink-soft);">Goalkeeper · Adds <strong style="color:var(--gold-hi);">+${p.sav}</strong> to Save Dice.</div>`
-        : p.moves.map((m) => `<div style="font-size:12px; color:var(--ink-soft);"><strong style="color:var(--ink);">${m.name} (${m.cost} Die):</strong> ${m.desc}</div>`).join("");
+        : `${p.ability ? `<div style="font-size:12px; color:var(--ink-soft);"><strong style="color:var(--gold-hi);">${p.ability.name}:</strong> ${p.ability.short}</div>` : ""}${p.moves.map((m) => `<div style="font-size:11.5px; color:var(--ink-soft);"><strong style="color:var(--ink);">${m.name} (${m.cost} Die):</strong> ${m.desc}</div>`).join("")}`;
       document.getElementById("scoutBody").innerHTML = `${renderFullTcgCardHTML(p.id)}${extra}`;
       document.getElementById("scoutDialog").showModal();
     };
