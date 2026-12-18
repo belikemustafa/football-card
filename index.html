@@ -2070,7 +2070,7 @@
           const match = list.find((item) => (item.strSport || "").toLowerCase().includes("soccer")) || list[0];
           const rawUrl = match?.strCutout || match?.strRender || match?.strThumb || null;
           let url = null;
-          if (rawUrl) { try { const u = new URL(rawUrl); if (u.protocol === "https:") url = u.href; } catch (_) {} }
+          if (rawUrl) { try { const u = new URL(rawUrl); if (u.protocol === "https:" && (u.hostname === "thesportsdb.com" || u.hostname.endsWith(".thesportsdb.com"))) url = u.href; } catch (_) {} }
           if (url) {
             await new Promise((resl, rej) => { const i = new Image(); i.onload = resl; i.onerror = rej; i.src = url; });
             imageCache.set(p.id, url);
@@ -3241,11 +3241,11 @@
         const c = game.clash;
         tray.innerHTML = `<div class="clash-banner"><div class="clash-title ${c.tone}">${c.headline}</div><div class="dice-row" style="gap:8px; min-height:56px;">${c.attDice.map((v, i) => renderDieHTML(v, i)).join("")}<span style="font-family:var(--font-display); font-size:20px; color:var(--ink-dim);">VS</span>${c.defDice.map((v, i) => renderDieHTML(v, i, { isOpp: true })).join("")}</div><div class="clash-math"><span>${escapeHtml(c.attLabel)}: <strong>${c.attTotal}</strong></span><span>·</span><span>${escapeHtml(c.defLabel)}: <strong>${c.defTotal}</strong></span></div><div style="font-size:11.5px; color:var(--ink-soft);">${escapeHtml(c.desc)}</div>${(game.mode === "local" || game.turnSide === "p1") ? `<button type="button" class="tray-btn gold" style="width:100%; max-width:220px; margin-top:2px;" onclick="continueClash()">Continue</button>` : ""}</div>`;
       } else if (game.phase === "roll") {
-        tray.innerHTML = `<div class="tray-head"><span>${isMyTurn ? "START YOUR TURN" : `${opp.name.toUpperCase()} ROLLING…`}</span><span>3 TACTICAL DICE</span></div><div class="dice-row">${[6, 5, 4].map((v, i) => renderDieHTML(v, i, { spent: true })).join("")}</div><div class="tray-controls">${isMyTurn ? `<button type="button" class="btn btn-gold" style="padding:10px 26px; font-size:20px;" onclick="rollDicePool(false)">Roll 3 Dice</button>` : `<span style="font-family:var(--font-mono); font-size:11px; color:var(--ink-dim);">AI rolling dice…</span>`}</div>`;
+        tray.innerHTML = `<div class="tray-head"><span>${isMyTurn ? "START YOUR TURN" : `${escapeHtml(opp.name.toUpperCase())} ROLLING…`}</span><span>3 TACTICAL DICE</span></div><div class="dice-row">${[6, 5, 4].map((v, i) => renderDieHTML(v, i, { spent: true })).join("")}</div><div class="tray-controls">${isMyTurn ? `<button type="button" class="btn btn-gold" style="padding:10px 26px; font-size:20px;" onclick="rollDicePool(false)">Roll 3 Dice</button>` : `<span style="font-family:var(--font-mono); font-size:11px; color:var(--ink-dim);">AI rolling dice…</span>`}</div>`;
       } else {
         const avail = availableDiceIndices(game).length;
         const canReroll = isMyTurn && game.rerollsLeft > 0 && game.dice.some((d) => !d.locked && !d.spent);
-        tray.innerHTML = `<div class="tray-head"><span>${isMyTurn ? (game.rerollsLeft > 0 ? "TAP DICE TO LOCK · OR PLAY A MOVE" : `${avail} ${avail === 1 ? "DIE" : "DICE"} LEFT`) : `${opp.name.toUpperCase()} PLAYING…`}</span>${game.comboLabel ? `<span class="combo-badge">${game.comboLabel}</span>` : `<span>${avail}/3 READY</span>`}</div><div class="dice-row">${game.dice.map((d, i) => renderDieHTML(d.val, i, { locked: d.locked, spent: d.spent, rolling: animRolling && !d.locked && !d.spent, clickable: isMyTurn && game.rerollsLeft > 0 && !d.spent, isOpp: !isMyTurn })).join("")}</div><div class="tray-controls">${isMyTurn ? `${game.rerollsLeft > 0 ? `<button type="button" class="tray-btn gold" ${!canReroll ? "disabled" : ""} onclick="rollDicePool(true)">Re-Roll Unlocked</button>` : ""}<button type="button" class="tray-btn" onclick="endTurnEarly()">${avail > 0 ? `Bank +${avail} Shield` : "End Turn"}</button>` : `<span style="font-family:var(--font-mono); font-size:11px; color:var(--ink-dim);">Opponent choosing play…</span>`}</div>`;
+        tray.innerHTML = `<div class="tray-head"><span>${isMyTurn ? (game.rerollsLeft > 0 ? "TAP DICE TO LOCK · OR PLAY A MOVE" : `${avail} ${avail === 1 ? "DIE" : "DICE"} LEFT`) : `${escapeHtml(opp.name.toUpperCase())} PLAYING…`}</span>${game.comboLabel ? `<span class="combo-badge">${game.comboLabel}</span>` : `<span>${avail}/3 READY</span>`}</div><div class="dice-row">${game.dice.map((d, i) => renderDieHTML(d.val, i, { locked: d.locked, spent: d.spent, rolling: animRolling && !d.locked && !d.spent, clickable: isMyTurn && game.rerollsLeft > 0 && !d.spent, isOpp: !isMyTurn })).join("")}</div><div class="tray-controls">${isMyTurn ? `${game.rerollsLeft > 0 ? `<button type="button" class="tray-btn gold" ${!canReroll ? "disabled" : ""} onclick="rollDicePool(true)">Re-Roll Unlocked</button>` : ""}<button type="button" class="tray-btn" onclick="endTurnEarly()">${avail > 0 ? `Bank +${avail} Shield` : "End Turn"}</button>` : `<span style="font-family:var(--font-mono); font-size:11px; color:var(--ink-dim);">Opponent choosing play…</span>`}</div>`;
       }
 
       document.getElementById("myActiveSlot").innerHTML = renderActiveCardHTML(me.activeId, me, { lunge: game.lungeSide === viewSide ? "lunge-up" : "" });
@@ -3361,7 +3361,11 @@
       if (document.activeElement?.blur) document.activeElement.blur();
       clearTimeout(aiTimer); clearInterval(scSpinTimer);
       playSfx("whistle");
-      const p1Name = document.getElementById("clubNameInput").value.trim() || "FC United";
+      const p1Name = String(document.getElementById("clubNameInput").value ?? "")
+        .normalize("NFKC")
+        .replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069\u061c]/g, "")
+        .trim()
+        .slice(0, 14) || "FC United";
       const p2Name = playMode === "ai" ? "Rival AI" : "Player 2";
       window.scrollTo(0, 0);
 
